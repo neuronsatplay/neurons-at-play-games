@@ -249,6 +249,8 @@ body.welcome-pending .workspace{visibility:hidden}
     <div class="utility-actions"><button id="shuffleButton" class="text-button">Shuffle pieces</button><button id="saveButton" class="text-button">Save this activity</button><button id="loadButton" class="text-button">Open a saved activity</button><input type="file" id="loadActivity" accept="application/json,.json" hidden></div>
     <p class="muted-small">Saving keeps these exact problems, pictures and settings for another day. It downloads an activity file; nothing is uploaded.</p>
     <section id="parentPanel" aria-label="Download printable builder"></section>
+    <div class="utility-actions"><button type="button" id="resetDefaultsButton" class="text-button">Reset to Defaults</button></div>
+    <p class="muted-small">Reset clears this activity's settings and returns to the neutral starting choices.</p>
    </div></details>
   </div>
  </section>
@@ -1167,6 +1169,7 @@ function init(){
  $('topExportSheet').addEventListener('change',()=>{$('exportSheet').value=$('topExportSheet').value;});$('exportSheet').addEventListener('change',()=>{$('topExportSheet').value=$('exportSheet').value;});
  $('topCricutMore').addEventListener('click',()=>{closePopovers();exportDetails.open=true;requestAnimationFrame(()=>exportDetails.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}));});
  $('saveButton').addEventListener('click',saveActivity);$('loadButton').addEventListener('click',()=>$('loadActivity').click());$('loadActivity').addEventListener('change',e=>openActivity(e.target.files&&e.target.files[0]));
+ $('resetDefaultsButton').addEventListener('click',()=>{if(!window.confirm('Reset to Defaults? This clears the current questions, names, picture choices, and settings. Saved activity files on your device will remain.'))return;try{window.localStorage.removeItem(SETUP_SEEN_KEY);}catch(_){}window.location.reload();});
  $('builderCustomize').addEventListener('click',()=>setBuilderExpanded($('builderSettings').hidden));
  bindGuidedSetup();
  // This is the opening screen on every visit, before puzzle images render.
