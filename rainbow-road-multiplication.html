@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Rainbow Road Multiplication | Neurons at Play</title>
+  <title>Rainbow Road Multiplication — Winding Trail Edition | Neurons at Play</title>
   <style>
     :root {
       --ink: #142642;
@@ -543,70 +543,159 @@
       font-weight: 900;
     }
 
+    /* Picture hint: the entire 2–12 column grid fits without a nested scrollbar. */
     .hint-model {
       display: none;
       width: 100%;
-      max-height: min(46vh, 360px);
-      margin-top: 7px;
-      padding: 10px;
-      overflow: auto;
+      min-width: 0;
+      max-height: none;
+      margin-top: 9px;
+      padding: 11px;
+      overflow: visible;
       background: #fffdf4;
       border: 1px solid #eadca8;
-      border-radius: 13px;
+      border-radius: 15px;
     }
-
     .hint-model.show { display: block; }
-
     .hint-summary {
-      margin-bottom: 8px;
-      color: #65531a;
-      font-size: 0.78rem;
+      margin: 0 0 8px;
+      color: #416961;
+      font-size: .86rem;
       font-weight: 850;
+      line-height: 1.35;
     }
-
     .array-stage {
       display: grid;
-      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      justify-items: center;
+      gap: 9px;
     }
-
-    .source-label {
-      color: #65531a;
-      font-size: 0.7rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .object-line {
+    .array-axes {
       display: flex;
+      width: 100%;
       flex-wrap: wrap;
-      min-height: 52px;
-      max-height: 104px;
-      align-content: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .array-axis {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #e7f4ee;
+      color: #1a7269;
+      font-size: .73rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .array-axis.rows { background: #fff2d2; color: #876118; }
+    .array-axis.counting { background:#bfe8d6; color:#125c50; box-shadow:0 0 0 2px rgba(12,128,99,.18); }
+    .array-axis.rows.counting { background:#ffdfa1; color:#78510a; box-shadow:0 0 0 2px rgba(226,168,45,.25); }
+    .array-source {
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 7px;
-      overflow: hidden;
-      background: linear-gradient(180deg, #f6fbff, #e8f3ff);
-      border: 1px dashed #87afd2;
-      border-radius: 11px;
+      gap: 8px;
+      min-height: 31px;
+      color: #57706e;
+      font-size: .73rem;
+      font-weight: 800;
     }
-
-    .array-object {
+    .array-source-emoji {
       display: inline-grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      background: #e7f5e9;
+      border: 1px solid #c5dfcd;
+      border-radius: 50%;
+      font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+      font-size: 21px;
+      line-height: 1;
+    }
+    .array-board-wrap {
+      display: inline-flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 6px;
+      max-width: 100%;
+    }
+    .array-board {
+      display: grid;
+      width: max-content;
+      max-width: 100%;
+      min-width: 0;
+      grid-template-columns: repeat(var(--array-columns), var(--array-cell-size, 28px));
+      gap: var(--array-gap, 2px);
+      justify-content: center;
+      align-content: center;
+      padding: 8px;
+      background: #fafdff;
+      border: 2px solid #a3cdbb;
+      border-radius: 13px;
+      box-shadow: 0 4px 12px rgba(45, 105, 87, .07);
+    }
+    .array-row-totals {
+      display: grid;
+      grid-template-rows: repeat(var(--array-rows, 1), var(--array-cell-size, 28px));
+      gap: var(--array-gap, 2px);
+      align-content: start;
+      padding-top: 8px;
+      min-width: max(26px, calc(var(--array-cell-size, 28px) * 1.4));
+      color: #876118;
+      font-size: clamp(.66rem, calc(var(--array-cell-size, 28px) * .46), .9rem);
+      font-weight: 900;
+      line-height: 1;
+      text-align: left;
+    }
+    .array-row-total {
+      opacity: 0;
+      display: grid;
+      align-items: center;
+      justify-items: start;
+      white-space: nowrap;
+      padding-left: 2px;
+      border-radius: 8px;
+      transition: background-color .18s ease, color .18s ease, transform .18s ease, opacity .18s ease;
+    }
+    .array-row-total.visible { opacity:1; }
+    .array-row-total.active {
+      background: #fff2d2;
+      color: #6d4c00;
+      transform: scale(1.06);
+    }
+    .array-cell {
+      display: grid;
+      position: relative;
+      width: var(--array-cell-size, 28px);
+      height: var(--array-cell-size, 28px);
+      place-items: center;
+      background: #f1f8ef;
+      border: 1px solid #d6e8d6;
+      border-radius: max(2px, calc(var(--array-cell-size, 28px) * .14));
+      overflow: visible;
+      transition: background-color .15s ease, border-color .15s ease;
+    }
+    .array-cell.filled { background: #fff4cf; border-color: #e7d17f; }
+    .array-cell.row-highlight {
+      background: #ffe79c;
+      border-color: #d7a12a;
+      box-shadow: 0 0 0 2px rgba(246,191,69,.22);
+    }
+    .array-object {
+      display: grid;
       position: relative;
       z-index: 2;
-      width: var(--array-object-size, 22px);
-      height: var(--array-object-size, 22px);
+      width: 100%;
+      height: 100%;
       place-items: center;
-      flex: 0 0 auto;
-      font-size: var(--array-object-size, 22px);
+      opacity: 0;
+      font-size: var(--array-object-size, 21px);
       line-height: 1;
-      transform: translate(0, 0);
-      will-change: transform;
+      transform: scale(.6);
+      will-change: transform, opacity;
+      pointer-events: none;
     }
-
+    .array-object.visible { opacity: 1; transform: translate(0, 0) scale(1); }
     .array-glyph {
       display: grid;
       position: absolute;
@@ -623,106 +712,41 @@
         calc(-50% + var(--array-glyph-y, 0px))
       );
     }
-
-    .array-board {
-      display: grid;
-      justify-content: center;
-      gap: 3px;
-      padding: 7px;
-      background: #fff;
-      border: 2px solid #d4b84d;
-      border-radius: 11px;
-    }
-
-    .array-row {
-      display: grid;
-      grid-template-columns: 42px auto;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    .array-row-label {
-      color: #5e4b0f;
-      font-size: 0.62rem;
-      font-weight: 900;
-      text-align: right;
-    }
-
-    .array-cells {
-      display: grid;
-      grid-template-columns: repeat(var(--array-columns), var(--array-cell-size, 24px));
-      gap: 2px;
-    }
-
-    .array-cell {
-      display: grid;
-      position: relative;
-      width: var(--array-cell-size, 24px);
-      height: var(--array-cell-size, 24px);
-      place-items: center;
-      overflow: visible;
-      background: #fff9dc;
-      border: 1px solid #dfc967;
-      border-radius: 5px;
-    }
-
     .array-footer {
       display: flex;
-      min-height: 44px;
+      width: 100%;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
     }
-
     .replay-array-button {
-      min-height: 44px;
-      padding: 7px 12px;
+      min-height: 40px;
+      flex: 0 0 auto;
+      padding: 6px 11px;
       color: #225f71;
       background: #eefbfc;
       border: 1px solid #a9d9de;
       border-radius: 11px;
       cursor: pointer;
-      font-size: 0.76rem;
+      font-size: .76rem;
       font-weight: 900;
     }
-
     .array-status {
       flex: 1;
-      color: #65531a;
-      font-size: 0.72rem;
+      min-width: 0;
+      color: #416961;
+      font-size: .75rem;
       font-weight: 800;
       text-align: right;
+      line-height: 1.35;
     }
-
-    html[data-layout="phone"] .hint-model {
-      max-height: min(50vh, 340px);
-      padding: 8px;
-    }
-
-    html[data-layout="phone"] .array-board {
-      justify-content: stretch;
-      padding: 6px 3px;
-    }
-
-    html[data-layout="phone"] .array-row {
-      grid-template-columns: 38px auto;
-      gap: 3px;
-    }
-
-    html[data-layout="phone"] .array-footer {
-      align-items: stretch;
-      flex-direction: column;
-    }
-
-    html[data-layout="phone"] .array-status {
-      min-height: 20px;
-      text-align: left;
-    }
-
-    html[data-reduced-motion="true"] .array-object {
-      transition: none !important;
-    }
+    html[data-layout="phone"] .hint-model { padding: 8px; }
+    html[data-layout="phone"] .array-board-wrap { gap: 4px; }
+    html[data-layout="phone"] .array-row-totals { min-width: max(22px, calc(var(--array-cell-size, 28px) * 1.25)); }
+    html[data-layout="phone"] .array-footer { flex-wrap: wrap; justify-content: center; }
+    html[data-layout="phone"] .array-status { text-align: center; }
+    html[data-reduced-motion="true"] .array-object { transition: none !important; }
 
     .keypad {
       display: grid;
@@ -893,6 +917,399 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    /* Neurons at Play — Rainbow Road visual refresh, 2026-11-13.
+       Visual-only design layer: original arithmetic, settings, hint animation and save engine retained. */
+    /* The UA [hidden] rule has lower priority than authored display styles. Explicitly honor it. */
+    [hidden] { display:none !important; }
+    :root {
+      --ink: #152c47;
+      --muted: #547082;
+      --teal: #087a78;
+      --blue: #0a817e;
+      --blue-dark: #096965;
+      --line: #cee2d8;
+      --radius: 25px;
+      --shadow: 0 17px 50px rgba(19, 60, 67, .11);
+    }
+
+    body { background: #fffaf1; font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif; }
+    .app { width: min(1280px,100%); }
+    .game-card { border: 1px solid #e4e5d9; border-radius: 28px; box-shadow: var(--shadow); }
+    .header {
+      min-height: 82px;
+      padding: 13px 25px;
+      background: #fffdf7;
+      border-bottom: 1px solid #e7e9df;
+    }
+    .title-icon {
+      width: 52px; height: 52px; font-size: 29px;
+      background: #e5f3f0; border: 1px solid #d2e8e2;
+      box-shadow: none; transform: rotate(-4deg);
+    }
+    h1 { color: #142b49; font-size: clamp(1.26rem,2.5vw,2rem); letter-spacing: -.038em; }
+    .subtitle { font-size: .83rem; font-weight: 700; color: #627780; }
+    .table-badge {
+      min-width: 64px;
+      padding: 11px 15px;
+      color: #12685f;
+      background: #e7f6ee;
+      border-color: #c3e6d6;
+      font-size: 1.05rem;
+    }
+    .icon-button { border-color: #d5e4de; background: #fff; border-radius: 14px; }
+    .icon-button:hover { background: #eaf9f2; }
+    .parent-panel { background:#f7fbf6; border-color:#dfece5; }
+    .parent-heading h2 { color:#183a4a; }
+    .primary-button { background:linear-gradient(180deg,#11968b,#087567); box-shadow:0 5px 12px rgba(7,119,98,.17); }
+    .primary-button:hover { filter:brightness(1.04); }
+
+    .path-panel {
+      isolation:isolate;
+      position:relative;
+      overflow:hidden;
+      min-height:360px;
+      background:linear-gradient(180deg,#8cd7f4 0%,#d1f2fa 65%,#e6f9ea 100%);
+    }
+    .scene-art { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+    .scene-sun {
+      position:absolute; right:13%; top:10%; width:94px; height:94px; border-radius:50%;
+      background:radial-gradient(circle,#fff5b4 0%,#ffdf89 60%,#ffd56f 72%,transparent 75%);
+      box-shadow:0 0 0 14px rgba(255,252,216,.15),0 0 0 30px rgba(255,250,216,.1);
+    }
+    .scene-mountain { position:absolute; top:26%; width:60%; height:34%; background:linear-gradient(170deg,#b8e3d6,#90cdbc); opacity:.6; clip-path:polygon(0% 100%,25% 45%,35% 60%,55% 5%,75% 60%,90% 37%,100% 100%); }
+    .mountain-a { left:-10%; }
+    .mountain-b { right:-10%; top:33%; opacity:.39; transform:scaleX(-1); }
+    .scene-hill { position:absolute; width:125%; left:-12%; border-radius:50% 50% 0 0; }
+    .hill-back { bottom:-28%; height:52%; background:#94dcb3; transform:rotate(6deg); }
+    .hill-front { bottom:-37%; height:54%; background:linear-gradient(160deg,#66c896,#3baf89); transform:rotate(-6deg); }
+    .scene-flower,.scene-tree { position:absolute; line-height:1; filter:drop-shadow(0 6px 3px rgba(17,91,63,.17)); }
+    .scene-flower { font-size:2.9rem; bottom:6%; }
+    .flower-left { left:6%; transform:rotate(-12deg); }
+    .flower-right { right:8%; transform:rotate(15deg); }
+    .butterfly { top:20%; left:6%; font-size:2.5rem; bottom:auto; }
+    .scene-tree { bottom:1%; font-size:5rem; opacity:.88; }
+    .tree-left { left:-3%; }
+    .tree-right { right:-2%; }
+    .path-panel.dark .scene-art {
+      opacity:.65;
+      background-image:radial-gradient(circle at 15% 22%, #fff 1px, transparent 2px),radial-gradient(circle at 61% 12%, #d7e2ff 2px, transparent 3px),radial-gradient(circle at 78% 63%, #fff 1px, transparent 2px),radial-gradient(circle at 41% 49%, #fff 1px, transparent 2px);
+    }
+    .path-panel.dark .scene-hill,.path-panel.dark .scene-mountain,.path-panel.dark .scene-tree,.path-panel.dark .scene-flower { display:none; }
+    .path-panel.dark .scene-sun { background:#f7faff; box-shadow:0 0 35px #b9ceff; }
+    .path-panel.ocean-scene .scene-hill { background:#60c4ce; opacity:.45; }
+    .path-panel.ocean-scene .scene-tree { opacity:.3; }
+    .journey-kicker {
+      position:absolute; left:25px; top:18px; z-index:3;
+      padding:8px 12px;
+      background:rgba(255,255,255,.88);
+      border:1px solid rgba(255,255,255,.8);
+      box-shadow:0 3px 12px rgba(18,85,88,.07);
+      border-radius:999px;
+      color:#246d64; font-size:.69rem; font-weight:950;
+      letter-spacing:.09em;
+    }
+    .journey-kicker span { color:#e4a62d; margin-right:5px; }
+    .path-panel.dark .journey-kicker { color:#e0ebff; background:rgba(15,35,72,.62); border-color:rgba(255,255,255,.25); }
+    .cloud-decoration { z-index:1; opacity:.6; }
+    .stage { z-index:2; }
+    .path-shadow { stroke:rgba(31,106,110,.25); stroke-width:29; }
+    .path-line { stroke-width:18; }
+    .path-dash { stroke-width:3; stroke-dasharray:4 12; opacity:.8; }
+    .start-icon,.finish-icon { font-size:46px; filter:drop-shadow(0 4px 2px rgba(0,58,64,.18)); }
+    .node {
+      width:58px; height:58px;
+      border:4px solid #fffdf5;
+      box-shadow:0 5px 0 rgba(30,93,80,.16),0 10px 20px rgba(20,70,75,.16);
+      font-size:1.13rem;
+    }
+    .node.empty { background:#fffefa !important; color:#577889; }
+    .node.current {
+      outline:5px solid rgba(255,226,108,.75);
+      border-color:#fff8b2;
+      background:#fffefa !important;
+      box-shadow:0 5px 0 rgba(30,93,80,.17),0 0 0 10px rgba(255,244,143,.16);
+    }
+    .node.current::before {
+      content:attr(data-buddy);
+      position:absolute; top:-37px; left:50%; transform:translateX(-50%);
+      font-size:33px; line-height:1; white-space:nowrap;
+      filter:drop-shadow(0 3px 2px rgba(10,71,69,.15));
+    }
+    .node small { color:inherit; }
+    .path-caption {
+      bottom:7px;
+      color:#1d6f62; background:rgba(255,253,243,.95);
+      border:1px solid rgba(213,236,216,.8);
+      box-shadow:0 2px 8px rgba(12,91,92,.09);
+      font-size:.77rem; white-space:normal;
+    }
+
+    .play-panel { background:#fffdf7; }
+    .question-area {
+      background:#fffdf3;
+      border:1px solid #f0e5ca;
+      box-shadow:inset 0 1px 0 #fff;
+      padding:18px 17px;
+    }
+    .question-label { color:#0a8a80; font-size:.77rem; }
+    .question { color:#16354e; font-size:clamp(3rem,5.9vw,5rem); }
+    .answer-display {
+      min-height:68px;
+      background:#fff;
+      border:3px solid #6fbfb1;
+      border-radius:15px;
+      color:#15394e;
+      box-shadow:0 5px 0 rgba(64,160,144,.1);
+    }
+    .progress-line { color:#48706f; font-size:.82rem; }
+    .progress-track { background:#e0efdf; height:10px; }
+    .feedback { min-height:24px; max-width:100%; font-size:.83rem; line-height:1.4; }
+    .feedback.bad { color:#a04636; }
+    .feedback:empty { display:none; }
+    .hint-wrap { margin-top:7px; }
+    .hint-button {
+      color:#146e72; background:#eaf8f4; border:1px solid #b7dfd2;
+      padding:10px 14px; border-radius:12px; font-size:.83rem;
+    }
+    .hint-button:hover { background:#d9f2e9; }
+    .hint-model { background:#fff; border:1px solid #e0e9dc; }
+    .keypad { gap:10px; }
+    .key {
+      min-height:65px;
+      color:#173149;
+      background:linear-gradient(180deg,#fffefa,#f4f8f4);
+      border:1px solid #d1e1d8;
+      border-bottom:3px solid #b1cebf;
+      border-radius:16px;
+      box-shadow:0 2px 6px rgba(37,92,91,.07);
+      font-size:1.48rem;
+    }
+    .key:hover { background:#eff9ef; }
+    .key:active { transform:translateY(2px) scale(.98); border-bottom-width:1px; }
+    .key.clear { color:#ae564d; background:#fff8f4; }
+    .key.enter { color:#fff; background:linear-gradient(180deg,#25ad86,#108764); border-color:#0b845e; border-bottom-color:#09694c; }
+    .complete-card { background:linear-gradient(180deg,#fff3d3,#fffdf3); border-color:#f1db9b; }
+
+    /* Desktop: adventure and challenge stay visible together without a huge scroll. */
+    html[data-layout="computer"] body { padding:24px; background:#fff9ef; }
+    html[data-layout="computer"] .app { width:min(1310px,100%); max-width:1310px; }
+    html[data-layout="computer"] .game-card {
+      display:grid; grid-template-columns:minmax(0,1.13fr) minmax(408px,.87fr);
+      min-height:0;
+      border:1px solid #e4e5d9; border-radius:28px;
+      box-shadow:var(--shadow);
+    }
+    html[data-layout="computer"] .header,
+    html[data-layout="computer"] .parent-panel { grid-column:1/-1; padding-left:27px; padding-right:27px; }
+    html[data-layout="computer"] .path-panel {
+      grid-column:1; grid-row:auto; min-height:610px;
+      padding:16px 0 10px; border:0; border-right:1px solid #daebda;
+    }
+    html[data-layout="computer"] .stage { width:99%; height:568px; }
+    html[data-layout="computer"] .node { width:57px; height:57px; font-size:1.08rem; }
+    html[data-layout="computer"] .play-panel {
+      grid-column:2; grid-row:auto;
+      display:flex; flex-direction:column; justify-content:center;
+      gap:14px; width:100%; max-width:none;
+      padding:22px; margin:0;
+    }
+    html[data-layout="computer"] .question-area { flex:0 1 auto; min-height:274px; }
+    html[data-layout="computer"] .keypad { flex:0 0 auto; }
+    html[data-layout="computer"] .key { min-height:59px; }
+    html[data-layout="computer"] .question { font-size:3.8rem; }
+    html[data-layout="computer"] .complete-card { width:100%; }
+    html[data-layout="computer"] .path-caption { bottom:10px; font-size:.8rem; }
+    html[data-layout="computer"] .journey-kicker { left:24px; top:22px; }
+    html[data-layout="computer"] .game-card:fullscreen { border:0; border-radius:0; min-height:100vh; }
+    html[data-layout="computer"] body.pseudo-fullscreen .game-card { border:0; border-radius:0; min-height:100%; }
+
+    /* Tablet: retain the original stacked gameplay layout, but enlarge the challenge. */
+    html[data-layout="tablet"] .game-card { border-radius:26px; }
+    html[data-layout="tablet"] .play-panel { display:grid; grid-template-columns:1.08fr .92fr; }
+    html[data-layout="tablet"] .stage { height:296px; }
+    html[data-layout="tablet"] .path-panel { min-height:334px; }
+    html[data-layout="tablet"] .question { font-size:3.5rem; }
+    html[data-layout="tablet"] .key { min-height:63px; }
+    html[data-layout="tablet"] .journey-kicker { top:12px; }
+
+    /* Phone: clear touch targets, no side scrolling or tiny action buttons. */
+    html[data-layout="phone"] body { padding:8px; background:#fff9ee; }
+    html[data-layout="phone"] .game-card { border-radius:21px; }
+    html[data-layout="phone"] .header { padding:10px 12px; }
+    html[data-layout="phone"] h1 { font-size:1.10rem; line-height:1.06; }
+    html[data-layout="phone"] .title-icon { width:39px; height:39px; }
+    html[data-layout="phone"] .path-panel { min-height:246px; padding:8px 3px 5px; }
+    html[data-layout="phone"] .stage { height:226px; }
+    html[data-layout="phone"] .journey-kicker { top:7px; left:9px; font-size:.51rem; padding:5px 8px; }
+    html[data-layout="phone"] .scene-sun { width:58px; height:58px; top:9%; }
+    html[data-layout="phone"] .scene-flower { font-size:1.9rem; }
+    html[data-layout="phone"] .scene-tree { font-size:3.1rem; }
+    html[data-layout="phone"] .node { width:34px; height:34px; border-width:3px; font-size:.75rem; }
+    html[data-layout="phone"] .node small { font-size:.4rem; }
+    html[data-layout="phone"] .node.current::before { font-size:22px; top:-24px; }
+    html[data-layout="phone"] .start-icon, html[data-layout="phone"] .finish-icon { font-size:27px; }
+    html[data-layout="phone"] .path-caption { bottom:2px; max-width:94%; font-size:.64rem; padding:4px 9px; }
+    html[data-layout="phone"] .play-panel { padding:10px; gap:10px; }
+    html[data-layout="phone"] .question-area { padding:13px 9px; }
+    html[data-layout="phone"] .question { font-size:2.9rem; margin:4px 0 8px; }
+    html[data-layout="phone"] .answer-display { min-height:59px; }
+    html[data-layout="phone"] .feedback { font-size:.75rem; }
+    html[data-layout="phone"] .key { min-height:56px; font-size:1.32rem; border-radius:13px; }
+    html[data-layout="phone"] .keypad { gap:7px; }
+    @media (max-width:370px) {
+      html[data-layout="phone"] h1 { font-size:1rem; }
+      html[data-layout="phone"] .title-icon { width:35px; height:35px; }
+      html[data-layout="phone"] .header { padding:8px; }
+      html[data-layout="phone"] .node { width:31px; height:31px; }
+    }
+
+    /* Winding Trail Edition — every marker and companion samples #pathLine. */
+    .path-svg { z-index:1; overflow:visible; }
+    .path-shadow, .path-line, .path-traveled, .path-dash {
+      vector-effect: non-scaling-stroke;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+    .path-shadow { stroke-width: 42; stroke: rgba(15, 99, 96, .26); }
+    .path-line { stroke-width: 32; }
+    .path-traveled { stroke:rgba(255,255,220,.29); stroke-width:29; pointer-events:none; }
+    .path-dash { stroke-width: 3; stroke-dasharray: 4 13; stroke:rgba(255,255,255,.92); }
+    .trail-buddy {
+      position:absolute; z-index:7;
+      width:48px; height:48px;
+      display:grid; place-items:center;
+      left:0; top:0;
+      transform: translate(-50%, -112%);
+      font-size:42px;
+      line-height:1;
+      white-space:nowrap;
+      pointer-events:none;
+      filter:drop-shadow(0 5px 2px rgba(14,75,72,.24));
+    }
+    .trail-buddy.traveling { animation: trail-hop .4s ease-in-out infinite alternate; }
+    @keyframes trail-hop {
+      from { transform:translate(-50%,-112%) rotate(-5deg); }
+      to { transform:translate(-50%,-119%) rotate(5deg); }
+    }
+    /* Fixed positions have been removed: icons and every node now lie on the SVG. */
+    .start-icon, .finish-icon { left:0; top:0; z-index:5; }
+    .start-icon { font-size:43px; }
+    .finish-icon { font-size:48px; }
+    .finish-icon.complete {
+      filter:drop-shadow(0 0 10px rgba(255,242,151,.95)) drop-shadow(0 0 12px rgba(255,255,255,.7));
+    }
+    .finish-icon.complete::after {
+      content:'✨'; position:absolute; top:-12px; right:-23px; font-size:24px;
+      animation:cloud-shine 1.7s ease-in-out infinite alternate;
+    }
+    @keyframes cloud-shine { from {opacity:.5; transform:scale(.8) rotate(-6deg)} to {opacity:1; transform:scale(1.1) rotate(7deg)} }
+    .node.current::before { display:none !important; }
+    .node { z-index:4; }
+    .node.current { z-index:5; }
+    .scene-art { z-index:0; }
+    .journey-kicker { z-index:8; }
+    html[data-layout="computer"] .path-panel { min-height:610px; }
+    html[data-layout="computer"] .stage { height:568px; }
+    html[data-layout="tablet"] .trail-buddy { font-size:35px; }
+    html[data-layout="phone"] .trail-buddy { width:34px; height:34px; font-size:31px; }
+    html[data-layout="phone"] .path-shadow { stroke-width:31px; }
+    html[data-layout="phone"] .path-line { stroke-width:23px; }
+    html[data-layout="phone"] .path-traveled { stroke-width:22px; }
+    html[data-layout="phone"] .path-dash { stroke-width:2px; stroke-dasharray:2 9; }
+    html[data-layout="phone"] .start-icon { font-size:29px; }
+    html[data-layout="phone"] .finish-icon { font-size:33px; }
+    html[data-reduced-motion="true"] .trail-buddy.traveling { animation:none; }
+    @media (prefers-reduced-motion: reduce) { .trail-buddy.traveling { animation:none; } }
+    /* Parent-first controls: three essentials, then an accessible disclosure. */
+    .parent-panel { padding: 20px clamp(16px, 4vw, 36px); }
+    .parent-heading { margin-bottom: 16px; }
+    .parent-heading p { font-weight: 550; }
+    .settings-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: end;
+      gap: 14px;
+    }
+    .settings-quick-grid .field label { font-size: 0.85rem; color: #26465a; }
+    .more-settings {
+      margin-top: 16px;
+      background: #fff;
+      border: 1px solid #cfdfe8;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .more-settings > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      color: #087167;
+      font-size: 0.96rem;
+      font-weight: 850;
+      cursor: pointer;
+      list-style: none;
+    }
+    .more-settings > summary::-webkit-details-marker { display: none; }
+    .more-settings > summary::after { content: '⌄'; font-size: 1.3rem; line-height: 0.8; transition: transform .2s ease; }
+    .more-settings[open] > summary::after { transform: rotate(180deg); }
+    .more-settings > summary:focus-visible { outline: 3px solid #71d3c1; outline-offset: -4px; }
+    .more-settings-hint { margin-left: auto; color: #637a84; font-size: 0.8rem; font-weight: 550; }
+    .more-settings .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+      padding: 18px;
+      background: #f7fcfb;
+      border-top: 1px solid #dfebea;
+    }
+    .more-settings .toggles { grid-column: 1 / -1; grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .more-settings .reset-button,
+    .more-settings .more-restart { min-height: 42px; padding: 8px 14px; border-radius: 12px; cursor: pointer; font-weight: 800; }
+    .field-hint { margin: 5px 0 0; color: #5c747c; font-size: .73rem; font-weight: 550; line-height: 1.35; }
+    .learning-report { padding: 16px 18px 18px; background: #fffef9; border-top: 1px solid #e2e9e3; }
+    .report-heading { display:flex; justify-content:space-between; align-items:start; gap:12px; }
+    .report-heading h3 { margin:0; font-size:1.08rem; color:#163b4c; }
+    .report-heading p { margin:5px 0 0; font-size:.84rem; color:#5a7077; line-height:1.4; }
+    .report-local { white-space:nowrap; color:#387b72; background:#e9f7ef; padding:6px 9px; border-radius:999px; font-size:.7rem; font-weight:850; }
+    .report-summary { display:flex; flex-wrap:wrap; gap:9px; margin:15px 0 11px; }
+    .report-stat { padding:10px 13px; background:#f0f8f5; border:1px solid #d1e7dc; border-radius:12px; min-width:105px; }
+    .report-stat strong { display:block; color:#185c52; font-size:1.3rem; }
+    .report-stat span { font-size:.76rem; color:#516a68; font-weight:700; }
+    .report-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px; }
+    .report-fact { display:flex; justify-content:space-between; align-items:center; gap:8px; border:1px solid #e6dfca; border-radius:12px; padding:10px; background:#fffaf0; font-size:.88rem; }
+    .report-fact strong { color:#183b4e; }
+    .report-fact span { color:#82632c; font-size:.76rem; }
+    .report-empty { color:#58706c; background:#f3faf7; border-radius:12px; padding:13px; font-size:.85rem; }
+    .report-clear { margin-top:14px; background:transparent; color:#8e5251; padding:8px 0; border:0; text-decoration:underline; font-size:.79rem; cursor:pointer; font-weight:750; }
+    .report-clear:disabled { opacity:.45; cursor:default; }
+    .advance-countdown { display:flex; justify-content:center; align-items:center; gap:13px; margin:12px auto 18px; }
+    .advance-countdown[hidden] { display:none; }
+    .countdown-clock { flex:0 0 auto; display:grid; place-items:center; width:58px; height:58px; border-radius:50%; background:conic-gradient(#169e85 calc(var(--clock-progress, 1) * 360deg), #d8e9df 0deg); position:relative; font-size:1.15rem; font-weight:900; color:#125e52; }
+    .countdown-clock::before { content:''; position:absolute; inset:5px; border-radius:50%; background:#fffdf3; }
+    .countdown-clock span { position:relative; }
+    .countdown-copy { font-size:.92rem; font-weight:750; text-align:left; color:#264e47; }
+    .countdown-copy strong { color:#007e70; white-space:nowrap; }
+    .countdown-copy small { display:block; font-size:.76rem; margin-top:3px; font-weight:550; color:#5d7271; }
+    @media(max-width:480px) { .report-heading{flex-wrap:wrap;} .advance-countdown{gap:10px;} .countdown-copy{font-size:.83rem;} }
+    .parent-panel > .settings-actions {
+      display: block;
+      margin-top: 14px;
+    }
+    .parent-panel > .settings-actions > button { width: 100%; }
+    @media(max-width: 1050px) and (min-width: 701px) {
+      .settings-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media(max-width: 700px) {
+      .settings-quick-grid { grid-template-columns: 1fr; gap: 12px; }
+      .more-settings .settings-grid { grid-template-columns: 1fr; }
+      .more-settings .toggles { grid-template-columns: 1fr; grid-column: 1; }
+      .more-settings-hint { display: none; }
+      .parent-panel > .settings-actions { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -921,91 +1338,129 @@
           </div>
         </div>
 
-        <div class="settings-grid">
+        <div class="settings-quick-grid">
           <div class="field">
-            <label for="nicknameInput">Optional nickname</label>
-            <input id="nicknameInput" type="text" value="Player" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false">
+            <label for="nicknameInput">Player name</label>
+            <input id="nicknameInput" type="text" value="Player" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Player">
           </div>
-
           <div class="field">
             <label for="tableSelect">Starting times table</label>
             <select id="tableSelect"></select>
           </div>
-
-          <div class="field">
-            <label for="factLimitSelect">Facts included</label>
-            <select id="factLimitSelect">
-              <option value="2">×1 through ×2</option>
-              <option value="5">×1 through ×5</option>
-              <option value="10">×1 through ×10</option>
-              <option value="12" selected>×1 through ×12</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="questionCountSelect">Path length</label>
-            <select id="questionCountSelect">
-              <option value="10">10 questions</option>
-              <option value="12" selected>12 questions</option>
-            </select>
-          </div>
-
           <div class="field">
             <label for="orderSelect">Question order</label>
             <select id="orderSelect">
               <option value="fixed" selected>In order</option>
-              <option value="random">Mixed order</option>
+              <option value="random">Random</option>
             </select>
           </div>
-
           <div class="field">
-            <label for="hintModeSelect">Animation hint</label>
+            <label for="hintModeSelect">Picture hints</label>
             <select id="hintModeSelect">
-              <option value="optional" selected>Optional button</option>
-              <option value="always">Start automatically</option>
-              <option value="hidden">Hidden</option>
+              <option value="optional" selected>When asked</option>
+              <option value="always">Show automatically</option>
+              <option value="hidden">No picture hints</option>
             </select>
           </div>
+        </div>
 
-          <div class="field">
-            <label for="displayModeSelect">Layout</label>
-            <select id="displayModeSelect">
-              <option value="auto" selected>Auto</option>
-              <option value="phone">Phone</option>
-              <option value="tablet">Tablet</option>
-              <option value="computer">Computer</option>
-            </select>
-          </div>
-
-          <div class="toggles">
-            <label class="toggle"><input type="checkbox" id="repeatMissedInput" checked> Mix a missed fact back in later</label>
-            <label class="toggle"><input type="checkbox" id="largeControlsInput"> Larger controls</label>
-            <label class="toggle"><input type="checkbox" id="reducedMotionInput"> Reduced animation</label>
-          </div>
-
-          <div class="settings-actions">
-            <button class="primary-button" id="applySettingsButton" type="button">Start with These Settings</button>
-            <button class="secondary-button" id="restartPathButton" type="button">Restart This Path</button>
+        <details class="more-settings" id="moreSettings">
+          <summary><span>More settings</span><span class="more-settings-hint">Practice, learning report &amp; display</span></summary>
+          <div class="settings-grid">
+            <div class="field">
+              <label for="factRangeSelect">Practice facts</label>
+              <select id="factRangeSelect">
+                <option value="all" selected>1–12× (each once)</option>
+                <option value="lower">1–6× (each twice)</option>
+                <option value="upper">7–12× (each twice)</option>
+              </select>
+              <p class="field-hint">Every adventure has 12 stops. Shorter ranges repeat each fact twice.</p>
+            </div>
+            <div class="field">
+              <label for="practiceModeSelect">Practice mode</label>
+              <select id="practiceModeSelect">
+                <option value="regular" selected>All selected facts</option>
+                <option value="missed" disabled>Missed facts only</option>
+              </select>
+              <p class="field-hint" id="missedModeHelp">Unlock after three different missed facts.</p>
+            </div>
+            <div class="field">
+              <label for="displayModeSelect">Screen layout</label>
+              <select id="displayModeSelect">
+                <option value="auto" selected>Automatic</option>
+                <option value="phone">Phone</option>
+                <option value="tablet">Tablet</option>
+                <option value="computer">Computer</option>
+              </select>
+            </div>
+            <div class="toggles">
+              <label class="toggle"><input type="checkbox" id="repeatMissedInput" checked> Bring missed facts forward when they repeat</label>
+              <label class="toggle"><input type="checkbox" id="largeControlsInput"> Bigger buttons</label>
+              <label class="toggle"><input type="checkbox" id="reducedMotionInput"> Reduced animation</label>
+            </div>
+            <button class="secondary-button more-restart" id="restartPathButton" type="button">Restart with new trail</button>
             <button class="reset-button" id="resetDefaultsButton" type="button">Reset to Defaults</button>
           </div>
+          <section class="learning-report" aria-labelledby="learningReportHeading">
+            <div class="report-heading">
+              <div>
+                <h3 id="learningReportHeading">Learning report</h3>
+                <p id="reportContext">Missed facts for this player and times table.</p>
+              </div>
+              <span class="report-local">On this device only</span>
+            </div>
+            <div class="report-summary" id="reportSummary" role="status"></div>
+            <div class="report-facts" id="reportFacts"></div>
+            <button class="report-clear" id="clearLearningReportButton" type="button">Clear this table’s history</button>
+          </section>
+        </details>
+
+        <div class="settings-actions">
+          <button class="primary-button" id="applySettingsButton" type="button">Start adventure</button>
         </div>
 
         <p class="settings-status" id="settingsStatus" role="status">No account is needed. Personalization is never sent anywhere.</p>
       </section>
 
       <section class="path-panel" id="pathPanel" aria-label="Rainbow Road progress">
+        <div class="scene-art" aria-hidden="true">
+          <div class="scene-sun"></div>
+          <div class="scene-mountain mountain-a"></div>
+          <div class="scene-mountain mountain-b"></div>
+          <div class="scene-hill hill-back"></div>
+          <div class="scene-hill hill-front"></div>
+          <span class="scene-flower flower-left">🌺</span>
+          <span class="scene-flower flower-right">🌸</span>
+          <span class="scene-flower butterfly">🦋</span>
+          <span class="scene-tree tree-left">🌳</span>
+          <span class="scene-tree tree-right">🌴</span>
+        </div>
+        <div class="journey-kicker" aria-hidden="true"><span>✦</span> YOUR LEARNING ADVENTURE</div>
         <div class="cloud-decoration cloud-a"></div>
         <div class="cloud-decoration cloud-b"></div>
         <div class="stage" id="stage">
-          <svg class="path-svg" viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">
-            <path class="path-shadow" id="pathShadow" d="M55 85 C180 48 620 44 790 78 C885 97 919 163 864 218 C775 306 278 276 110 234 C54 220 31 185 61 159 C145 89 690 121 945 228"></path>
-            <path class="path-line" id="pathLine" d="M55 85 C180 48 620 44 790 78 C885 97 919 163 864 218 C775 306 278 276 110 234 C54 220 31 185 61 159 C145 89 690 121 945 228"></path>
-            <path class="path-dash" id="pathDash" d="M55 85 C180 48 620 44 790 78 C885 97 919 163 864 218 C775 306 278 276 110 234 C54 220 31 185 61 159 C145 89 690 121 945 228"></path>
+          <svg class="path-svg" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="rainbowRoadGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ff6b71"/>
+                <stop offset="16%" stop-color="#ffad43"/>
+                <stop offset="33%" stop-color="#ffe075"/>
+                <stop offset="51%" stop-color="#59c77f"/>
+                <stop offset="68%" stop-color="#37b8d7"/>
+                <stop offset="84%" stop-color="#648af4"/>
+                <stop offset="100%" stop-color="#a985e6"/>
+              </linearGradient>
+            </defs>
+            <path class="path-shadow" id="pathShadow" d="M 96 447 C 244 478 663 493 806 438 C 936 387 917 334 795 309 C 637 278 373 343 271 295 C 170 247 196 212 323 183 C 457 155 727 165 910 108"></path>
+            <path class="path-line" id="pathLine" d="M 96 447 C 244 478 663 493 806 438 C 936 387 917 334 795 309 C 637 278 373 343 271 295 C 170 247 196 212 323 183 C 457 155 727 165 910 108"></path>
+            <path class="path-traveled" id="pathTraveled" d="M 96 447 C 244 478 663 493 806 438 C 936 387 917 334 795 309 C 637 278 373 343 271 295 C 170 247 196 212 323 183 C 457 155 727 165 910 108"></path>
+            <path class="path-dash" id="pathDash" d="M 96 447 C 244 478 663 493 806 438 C 936 387 917 334 795 309 C 637 278 373 343 271 295 C 170 247 196 212 323 183 C 457 155 727 165 910 108"></path>
           </svg>
           <div class="start-icon" id="startIcon" aria-label="Start">🌟</div>
           <div class="finish-icon" id="finishIcon" aria-label="Finish">☁️</div>
+          <div class="trail-buddy" id="trailBuddy" role="img" aria-label="Turtle waiting at the starting star">🐢</div>
           <div id="nodesContainer"></div>
-          <div class="path-caption" id="pathCaption">Answer correctly to fill the next circle.</div>
+          <div class="path-caption" id="pathCaption" hidden></div>
         </div>
       </section>
 
@@ -1015,20 +1470,30 @@
             <span id="progressText">0 of 12</span>
             <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
           </div>
-          <div class="question-label">Solve</div>
+          <div class="question-label">YOUR NEXT STEP</div>
           <div class="question" id="questionText">2 × 1 = ?</div>
           <div class="answer-display" id="answerDisplay" aria-live="polite">_</div>
           <div class="feedback" id="feedback" aria-live="polite"></div>
+          
           <div class="hint-wrap" id="hintWrap">
-            <button class="hint-button" id="hintButton" type="button" aria-expanded="false">Show animation hint</button>
+            <button class="hint-button" id="hintButton" type="button" aria-expanded="false">💡 Show me with pictures</button>
             <div class="hint-model" id="hintModel">
               <div class="hint-summary" id="hintSummary"></div>
               <div class="array-stage" id="arrayStage">
-                <div class="source-label">Waiting line</div>
-                <div class="object-line" id="objectLine" aria-hidden="true"></div>
-                <div class="array-board" id="arrayBoard" aria-hidden="true"></div>
+                <div class="array-axes" aria-hidden="true">
+                  <span class="array-axis" id="arrayColumnsLabel">↔ 2 columns</span>
+                  <span class="array-axis rows" id="arrayRowsLabel">↕ 1 row</span>
+                </div>
+                <div class="array-source" aria-hidden="true">
+                  <span class="array-source-emoji" id="arraySourceEmoji">🍪</span>
+                  <span>Watch the pictures fill the grid</span>
+                </div>
+                <div class="array-board-wrap">
+                  <div class="array-board" id="arrayBoard" role="img" aria-label="Two columns and one row of pictures"></div>
+                  <div class="array-row-totals" id="arrayRowTotals" aria-hidden="true"></div>
+                </div>
                 <div class="array-footer">
-                  <button class="replay-array-button" id="replayArrayButton" type="button">Replay array</button>
+                  <button class="replay-array-button" id="replayArrayButton" type="button">Replay hint</button>
                   <span class="array-status" id="arrayStatus" role="status" aria-live="polite"></span>
                 </div>
               </div>
@@ -1055,6 +1520,10 @@
           <div class="complete-icon" id="completeIcon" aria-hidden="true">🌈</div>
           <h2 id="completeHeading">Rainbow Road complete!</h2>
           <p id="completeText">You completed this path.</p>
+          <div class="advance-countdown" id="advanceCountdown" hidden>
+            <div class="countdown-clock" id="countdownClock" aria-hidden="true"><span id="countdownSeconds">5</span></div>
+            <div class="countdown-copy">Next times table starts in <strong id="countdownText">5 seconds</strong><small>Or use the button to continue now.</small></div>
+          </div>
           <div class="completion-actions">
             <button class="secondary-button" id="replayButton" type="button">Replay This Path</button>
             <button class="primary-button" id="nextTableButton" type="button">Next Times Table</button>
@@ -1064,16 +1533,108 @@
     </section>
   </main>
 
+<script data-nap-neutral-download data-filename="rainbow-road-multiplication.html" data-label="Download This Game">
+(function(){
+  'use strict';
+
+  var sourceScript=document.currentScript;
+  var root=document.documentElement;
+  var neutralHead=document.head.cloneNode(true);
+  var neutralRootAttributes=Array.prototype.map.call(root.attributes,function(attribute){return{name:attribute.name,value:attribute.value}});
+  var neutralBodyNodes=[];
+  for(var node=document.body.firstChild;node&&node!==sourceScript;node=node.nextSibling)if(!(node.nodeType===1&&node.tagName==='SCRIPT'))neutralBodyNodes.push(node.cloneNode(true));
+
+  var namespace=root.dataset.napDownloadStorage||'';
+  if(namespace&&window.Storage&&!window.__napDownloadStoragePatched){
+    window.__napDownloadStoragePatched=true;
+    ['getItem','setItem','removeItem'].forEach(function(method){
+      var original=Storage.prototype[method];
+      Storage.prototype[method]=function(key){
+        var args=Array.prototype.slice.call(arguments);
+        args[0]='nap-download.'+namespace+'.'+String(key);
+        return original.apply(this,args);
+      };
+    });
+  }
+
+  function freshId(){
+    return window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  }
+
+  function addDownloadControl(){
+    var parent=document.querySelector('#parentPanel, #parent-panel');
+    if(!parent||parent.querySelector('.nap-download-panel'))return;
+
+    if(!document.querySelector('style[data-nap-download-style]')){
+      var style=document.createElement('style');
+      style.dataset.napDownloadStyle='';
+      style.textContent='.nap-download-panel{margin:12px 0;padding:12px;border:2px solid #cfe0f2;border-radius:15px;background:#eef7ff;color:#26324b}.nap-download-panel h3{margin:0 0 4px;font:800 1rem system-ui,sans-serif}.nap-download-panel p{margin:0 0 9px;color:#5f6b7a;font:600 .82rem/1.4 system-ui,sans-serif}.nap-download-button{display:block;width:100%;min-height:46px;border:0;border-radius:12px;padding:10px 14px;background:#376cae;color:#fff;font:800 1rem system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.nap-download-button:focus-visible{outline:4px solid rgba(55,108,174,.3);outline-offset:2px}.nap-download-status{min-height:18px;margin:7px 0 0!important;font-size:.78rem!important}@media print{.nap-download-panel{display:none!important}}';
+      document.head.appendChild(style);
+    }
+
+    var panel=document.createElement('section');
+    panel.className='nap-download-panel';
+    var heading=document.createElement('h3');
+    heading.textContent='Download';
+    var note=document.createElement('p');
+    note.textContent='Save a neutral copy with the Neurons at Play defaults. Your names, settings, progress, rewards, and learning report are not included.';
+    var button=document.createElement('button');
+    button.type='button';
+    button.className='nap-download-button';
+    button.textContent=sourceScript.dataset.label||'Download This Game';
+    var status=document.createElement('p');
+    status.className='nap-download-status';
+    status.setAttribute('role','status');
+    status.setAttribute('aria-live','polite');
+    panel.appendChild(heading);panel.appendChild(note);panel.appendChild(button);panel.appendChild(status);
+    parent.appendChild(panel);
+
+    button.addEventListener('click',function(){
+      try{
+        var copy=document.documentElement.cloneNode(true);
+        Array.prototype.slice.call(copy.attributes).forEach(function(attribute){copy.removeAttribute(attribute.name)});
+        neutralRootAttributes.forEach(function(attribute){copy.setAttribute(attribute.name,attribute.value)});
+        copy.dataset.napDownloadStorage='neutral-'+freshId();
+        var copyHead=copy.querySelector('head');
+        copy.replaceChild(neutralHead.cloneNode(true),copyHead);
+        var copyBody=copy.querySelector('body');
+        Array.prototype.slice.call(copyBody.childNodes).forEach(function(child){if(!(child.nodeType===1&&child.tagName==='SCRIPT'))copyBody.removeChild(child)});
+        var firstScript=copyBody.querySelector('script');
+        neutralBodyNodes.forEach(function(child){copyBody.insertBefore(child.cloneNode(true),firstScript)});
+        var html='<!doctype html>\n'+copy.outerHTML;
+        var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+        var url=URL.createObjectURL(blob);
+        var link=document.createElement('a');
+        link.href=url;
+        link.download=sourceScript.dataset.filename||'neurons-at-play-game.html';
+        link.hidden=true;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},1500);
+        status.textContent='A neutral copy was downloaded. Current names, settings, progress, rewards, and learning report were not included.';
+      }catch(error){
+        status.textContent='This browser could not create the download. Try another modern browser.';
+      }
+    });
+  }
+
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addDownloadControl);
+  else addDownloadControl();
+})();
+</script>
   <script>
     "use strict";
 
     const STORAGE_KEY = "neuronsAtPlay.rainbowRoadMultiplication.public.v1";
+    const LEARNING_KEY = "neuronsAtPlay.rainbowRoadMultiplication.learning.v1";
 
+    const QUESTION_COUNT = 12;
     const DEFAULTS = Object.freeze({
       nickname: "Player",
       table: 2,
-      factLimit: 12,
-      questionCount: 12,
+      factRange: "all",
+      practiceMode: "regular",
       order: "fixed",
       hintMode: "optional",
       repeatMissed: true,
@@ -1103,27 +1664,20 @@
       { emoji: "🚗", plural: "cars", glyphX: 0, glyphY: -0.5 }
     ];
 
-    const topPositions = [
-      { left: 14, top: 25 }, { left: 28, top: 22 }, { left: 42, top: 23 },
-      { left: 56, top: 21 }, { left: 70, top: 24 }, { left: 81, top: 34 }
-    ];
-
-    const bottomPositions = [
-      { left: 17, top: 70 }, { left: 32, top: 72 }, { left: 47, top: 70 },
-      { left: 62, top: 72 }, { left: 76, top: 69 }, { left: 86, top: 62 }
-    ];
-
     const el = Object.fromEntries([
       "gameCard", "fullscreenButton", "settingsButton", "parentPanel", "nicknameInput",
-      "tableSelect", "factLimitSelect", "questionCountSelect", "orderSelect", "hintModeSelect",
+      "tableSelect", "factRangeSelect", "practiceModeSelect", "missedModeHelp", "orderSelect", "hintModeSelect",
+      "reportContext", "reportSummary", "reportFacts", "clearLearningReportButton",
       "repeatMissedInput", "displayModeSelect", "largeControlsInput", "reducedMotionInput",
       "applySettingsButton", "restartPathButton", "resetDefaultsButton", "settingsStatus",
       "titleIcon", "themeSubtitle", "tableBadge", "pathPanel", "pathLine", "pathShadow",
-      "pathDash", "startIcon", "finishIcon", "nodesContainer", "pathCaption", "questionArea",
+      "pathDash", "pathTraveled", "startIcon", "finishIcon", "trailBuddy", "nodesContainer", "pathCaption", "questionArea",
       "questionText", "answerDisplay", "feedback", "hintWrap", "hintButton", "hintModel",
-      "hintSummary", "arrayStage", "objectLine", "arrayBoard", "replayArrayButton",
+      "hintSummary", "arrayStage", "arrayBoard", "arrayRowTotals", "arrayColumnsLabel", "arrayRowsLabel",
+      "arraySourceEmoji", "replayArrayButton",
       "arrayStatus", "keypad", "progressText", "progressFill", "completeCard",
-      "completeIcon", "completeHeading", "completeText", "replayButton", "nextTableButton"
+      "completeIcon", "completeHeading", "completeText", "replayButton", "nextTableButton",
+      "advanceCountdown", "countdownClock", "countdownSeconds", "countdownText"
     ].map(id => [id, document.getElementById(id)]));
 
     let settings = { ...DEFAULTS };
@@ -1138,7 +1692,13 @@
       arrayRun: 0,
       arrayTimers: [],
       resetTimer: null,
-      resizeFrame: null
+      resizeFrame: null,
+      trailVariant: 0,
+      lastTrailByTable: {},
+      nextCountdownTimer: null,
+      nextCountdownDeadline: 0,
+      nextCountdownRemainingMs: 0,
+      clearLearningConfirmTimer: null
     };
 
     function safeStorageGet() {
@@ -1163,21 +1723,189 @@
     }
 
     function sanitizeSettings(candidate = {}) {
+      if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) candidate = {};
       const table = Number(candidate.table);
-      const factLimit = Number(candidate.factLimit);
-      const questionCount = Number(candidate.questionCount);
+      // Older saved games used a numeric fact limit; retain their broad intent.
+      const legacyRange = Number(candidate.factLimit) <= 6 ? "lower" : "all";
       return {
         nickname: normalizeNickname(candidate.nickname),
         table: Number.isInteger(table) && table >= 2 && table <= 12 ? table : DEFAULTS.table,
-        factLimit: [2, 5, 10, 12].includes(factLimit) ? factLimit : DEFAULTS.factLimit,
-        questionCount: [10, 12].includes(questionCount) ? questionCount : DEFAULTS.questionCount,
+        factRange: validChoice(candidate.factRange, ["all", "lower", "upper"],
+          candidate.factLimit == null ? DEFAULTS.factRange : legacyRange),
+        practiceMode: validChoice(candidate.practiceMode, ["regular", "missed"], DEFAULTS.practiceMode),
         order: validChoice(candidate.order, ["fixed", "random"], DEFAULTS.order),
         hintMode: validChoice(candidate.hintMode, ["optional", "always", "hidden"], DEFAULTS.hintMode),
         repeatMissed: candidate.repeatMissed !== false,
         displayMode: validChoice(candidate.displayMode, ["auto", "phone", "tablet", "computer"], DEFAULTS.displayMode),
-        largeControls: Boolean(candidate.largeControls),
-        reducedMotion: Boolean(candidate.reducedMotion)
+        largeControls: candidate.largeControls === true,
+        reducedMotion: candidate.reducedMotion === true
       };
+    }
+
+    // The report is private to this browser. A player's missed facts are
+    // separated by name and by times table, so two siblings don't mix results.
+    const MAX_REPORT_PLAYERS = 8;
+    const MAX_REPORT_COUNT = 1000000;
+    function reportCount(value) {
+      return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, MAX_REPORT_COUNT) : 0;
+    }
+
+    function loadLearning() {
+      const clean = { version: 1, players: {} };
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(LEARNING_KEY) || "null");
+        if (!saved || saved.version !== 1 || !saved.players || typeof saved.players !== "object" || Array.isArray(saved.players)) return clean;
+        for (const [name, profile] of Object.entries(saved.players).filter(([key]) => key.startsWith("player:") && key.length <= 31).slice(-MAX_REPORT_PLAYERS)) {
+          if (!profile || !profile.tables || typeof profile.tables !== "object") continue;
+          const tables = {};
+          for (let table = 2; table <= 12; table += 1) {
+            const record = profile.tables[table];
+            if (!record || typeof record !== "object" || Array.isArray(record)) continue;
+            const facts = {};
+            for (let multiplier = 1; multiplier <= 12; multiplier += 1) {
+              const fact = record[multiplier];
+              if (!fact || typeof fact !== "object") continue;
+              const misses = reportCount(fact.misses), correct = reportCount(fact.correct);
+              if (misses || correct) facts[multiplier] = { misses, correct };
+            }
+            if (Object.keys(facts).length) tables[table] = facts;
+          }
+          clean.players[name] = { tables };
+        }
+      } catch (error) { /* In-memory report still works. */ }
+      return clean;
+    }
+    const learning = loadLearning();
+
+    function storeLearning() {
+      try { window.localStorage.setItem(LEARNING_KEY, JSON.stringify(learning)); }
+      catch (error) { /* Keep report in memory for this session. */ }
+    }
+
+    function playerKey(name) { return `player:${normalizeNickname(name).toLocaleLowerCase("en-US")}`; }
+
+    function historyFor(name, table, create = false) {
+      const key = playerKey(name);
+      if (create) {
+        if (!Object.hasOwn(learning.players, key)) {
+          if (Object.keys(learning.players).length >= MAX_REPORT_PLAYERS) delete learning.players[Object.keys(learning.players)[0]];
+          learning.players[key] = { tables: {} };
+        }
+        const record = learning.players[key];
+        if (!record.tables || typeof record.tables !== "object") record.tables = {};
+        if (!Object.hasOwn(record.tables, String(table))) record.tables[String(table)] = {};
+      }
+      const profile = Object.hasOwn(learning.players, key) ? learning.players[key] : null;
+      return profile && profile.tables && typeof profile.tables === "object" && Object.hasOwn(profile.tables, String(table))
+        ? profile.tables[String(table)] : null;
+    }
+
+    function factRecord(name, table, multiplier) {
+      const record = historyFor(name, table);
+      const fact = record && Object.hasOwn(record, String(multiplier)) ? record[String(multiplier)] : null;
+      return { misses: reportCount(fact && fact.misses), correct: reportCount(fact && fact.correct) };
+    }
+
+    function saveAnswerResult(question, correct) {
+      const record = historyFor(settings.nickname, question.table, true);
+      const id = String(question.multiplier);
+      const previous = factRecord(settings.nickname, question.table, question.multiplier);
+      record[id] = { misses: Math.min(MAX_REPORT_COUNT, previous.misses + (correct ? 0 : 1)), correct: Math.min(MAX_REPORT_COUNT, previous.correct + (correct ? 1 : 0)) };
+      storeLearning();
+    }
+
+    function rangeMultipliers(range) {
+      if (range === "lower") return [1, 2, 3, 4, 5, 6];
+      if (range === "upper") return [7, 8, 9, 10, 11, 12];
+      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    }
+
+    function missedMultipliers(name, table, range) {
+      return rangeMultipliers(range).filter(n => factRecord(name, table, n).misses > 0);
+    }
+
+    function canPracticeMissed(name, table, range) { return missedMultipliers(name, table, range).length >= 3; }
+
+    function buildReportMetric(value, caption) {
+      const card = document.createElement("div");
+      card.className = "report-stat";
+      const strong = document.createElement("strong");
+      strong.textContent = String(value);
+      const sub = document.createElement("span");
+      sub.textContent = caption;
+      card.append(strong, sub);
+      return card;
+    }
+
+    function updateReport() {
+      const name = normalizeNickname(el.nicknameInput.value);
+      const table = Number(el.tableSelect.value) || settings.table;
+      const range = el.factRangeSelect.value || "all";
+      const missed = missedMultipliers(name, table, range);
+      const option = el.practiceModeSelect.querySelector('option[value="missed"]');
+      option.disabled = missed.length < 3;
+      if (option.disabled && el.practiceModeSelect.value === "missed") el.practiceModeSelect.value = "regular";
+      el.missedModeHelp.textContent = missed.length >= 3
+        ? `${missed.length} missed facts available for ${name} in the selected range.`
+        : `Miss ${3 - missed.length} more different ${table}× facts in this range to unlock (${missed.length}/3).`;
+      el.reportContext.textContent = `${name} · ${table}× table · ${range === "lower" ? "1–6" : range === "upper" ? "7–12" : "1–12"} facts`;
+      el.reportSummary.textContent = "";
+      let misses = 0, correct = 0;
+      for (let i = 1; i <= 12; i += 1) {
+        const stats = factRecord(name, table, i);
+        misses += stats.misses;
+        correct += stats.correct;
+      }
+      el.reportSummary.append(
+        buildReportMetric(missed.length, "Distinct missed facts in range"),
+        buildReportMetric(misses, "Wrong attempts (all facts)"),
+        buildReportMetric(correct, "Correct answers (all facts)")
+      );
+      el.reportFacts.textContent = "";
+      if (!missed.length) {
+        const empty = document.createElement("p");
+        empty.className = "report-empty";
+        empty.textContent = "No missed facts recorded in this range yet. Keep playing!";
+        el.reportFacts.appendChild(empty);
+      } else {
+        missed.sort((a,b) => factRecord(name, table, b).misses - factRecord(name, table, a).misses || a - b);
+        for (const n of missed) {
+          const stats = factRecord(name, table, n);
+          const row = document.createElement("div");
+          row.className = "report-fact";
+          const fact = document.createElement("strong");
+          fact.textContent = `${table} × ${n}`;
+          const counts = document.createElement("span");
+          counts.textContent = `${stats.misses} missed · ${stats.correct} right`;
+          row.append(fact, counts);
+          el.reportFacts.appendChild(row);
+        }
+      }
+      el.clearLearningReportButton.disabled = misses === 0 && correct === 0;
+    }
+
+    function clearLearningConfirm() {
+      if (state.clearLearningConfirmTimer !== null) window.clearTimeout(state.clearLearningConfirmTimer);
+      state.clearLearningConfirmTimer = null;
+      el.clearLearningReportButton.textContent = "Clear this table’s history";
+    }
+
+    function clearLearningReport() {
+      if (state.clearLearningConfirmTimer === null) {
+        el.clearLearningReportButton.textContent = "Tap again to clear this table’s history";
+        state.clearLearningConfirmTimer = window.setTimeout(clearLearningConfirm, 4000);
+        return;
+      }
+      clearLearningConfirm();
+      const name = normalizeNickname(el.nicknameInput.value);
+      const table = Number(el.tableSelect.value) || settings.table;
+      const record = historyFor(name, table);
+      if (record) {
+        Object.keys(record).forEach(n => delete record[n]);
+        storeLearning();
+      }
+      updateReport();
+      el.settingsStatus.textContent = `Cleared saved results for ${name} in the ${table}× table.`;
     }
 
     function shuffled(values) {
@@ -1193,45 +1921,61 @@
       return { table, multiplier, answer: table * multiplier };
     }
 
-    function buildQuestions(savedMultipliers = null) {
-      let multipliers = [];
-      if (
-        Array.isArray(savedMultipliers) &&
-        savedMultipliers.length === settings.questionCount &&
-        savedMultipliers.every(value => Number.isInteger(value) && value >= 1 && value <= settings.factLimit)
-      ) {
-        multipliers = [...savedMultipliers];
-      } else {
-        const base = Array.from({ length: settings.factLimit }, (_, index) => index + 1);
-        while (multipliers.length < settings.questionCount) {
-          const pass = settings.order === "random" ? shuffled(base) : base;
-          multipliers.push(...pass);
-        }
-        multipliers = multipliers.slice(0, settings.questionCount);
-        if (settings.order === "random") multipliers = shuffled(multipliers);
-      }
+    function practiceMultipliers() { return rangeMultipliers(settings.factRange); }
 
+    function questionMultipliersAreCompatible(multipliers) {
+      if (!Array.isArray(multipliers) || multipliers.length !== QUESTION_COUNT) return false;
+      const range = practiceMultipliers();
+      if (!multipliers.every(n => Number.isInteger(n) && range.includes(n))) return false;
+      if (settings.practiceMode === "missed") {
+        const eligible = missedMultipliers(settings.nickname, state.table, settings.factRange);
+        return eligible.length >= 3 && multipliers.every(n => eligible.includes(n));
+      }
+      return range.every(n => multipliers.filter(m => m === n).length === QUESTION_COUNT / range.length);
+    }
+
+    function buildQuestions(savedMultipliers = null) {
+      const range = practiceMultipliers();
+      let target;
+      if (settings.practiceMode === "missed") {
+        const missed = missedMultipliers(settings.nickname, state.table, settings.factRange);
+        if (missed.length >= 3) {
+          // Repeat only historically missed facts to fill all twelve stops.
+          // Each distinct missed fact gets at least one practice opportunity.
+          target = Array.from({ length: QUESTION_COUNT }, (_, i) => missed[i % missed.length]);
+        } else {
+          settings.practiceMode = "regular";
+        }
+      }
+      if (!target) target = range.length === QUESTION_COUNT ? [...range] : [...range, ...range];
+      const validSaved = questionMultipliersAreCompatible(savedMultipliers);
+      let multipliers = validSaved ? [...savedMultipliers] : [...target];
+      if (!validSaved && settings.order === "random") {
+        for (let tries = 0; tries < 35; tries += 1) {
+          multipliers = shuffled(target);
+          if (multipliers.every((n, i) => i === 0 || n !== multipliers[i - 1])) break;
+        }
+      }
       state.questions = multipliers.map(multiplier => makeQuestion(state.table, multiplier));
       if (!validateQuestions(state.questions)) throw new Error("Invalid multiplication question set.");
     }
 
     function validateQuestions(questions) {
-      return questions.length === settings.questionCount && questions.every(question =>
+      return questions.length === QUESTION_COUNT && questions.every(question =>
         Number.isInteger(question.table) &&
         Number.isInteger(question.multiplier) &&
         Number.isInteger(question.answer) &&
         question.table >= 2 && question.table <= 12 &&
-        question.multiplier >= 1 && question.multiplier <= settings.factLimit &&
         question.answer === question.table * question.multiplier
-      );
+      ) && questionMultipliersAreCompatible(questions.map(q => q.multiplier));
     }
 
     function readControls() {
       return sanitizeSettings({
         nickname: el.nicknameInput.value,
         table: el.tableSelect.value,
-        factLimit: el.factLimitSelect.value,
-        questionCount: el.questionCountSelect.value,
+        factRange: el.factRangeSelect.value,
+        practiceMode: el.practiceModeSelect.value,
         order: el.orderSelect.value,
         hintMode: el.hintModeSelect.value,
         repeatMissed: el.repeatMissedInput.checked,
@@ -1244,9 +1988,10 @@
     function writeControls() {
       el.nicknameInput.value = settings.nickname;
       el.tableSelect.value = String(settings.table);
-      el.factLimitSelect.value = String(settings.factLimit);
-      el.questionCountSelect.value = String(settings.questionCount);
+      el.factRangeSelect.value = settings.factRange;
+      el.practiceModeSelect.value = settings.practiceMode;
       el.orderSelect.value = settings.order;
+      updateReport();
       el.hintModeSelect.value = settings.hintMode;
       el.repeatMissedInput.checked = settings.repeatMissed;
       el.displayModeSelect.value = settings.displayMode;
@@ -1256,14 +2001,16 @@
 
     function saveState() {
       safeStorageSet(JSON.stringify({
-        version: 1,
+        version: 3,
         settings,
         progress: {
           table: state.table,
           multipliers: state.questions.map(question => question.multiplier),
           index: state.index,
           completed: state.completed,
-          lastFilled: state.lastFilled
+          lastFilled: state.lastFilled,
+          trailVariant: state.trailVariant,
+          lastTrailByTable: state.lastTrailByTable
         }
       }));
     }
@@ -1273,16 +2020,29 @@
       if (!raw) return false;
       try {
         const saved = JSON.parse(raw);
-        if (!saved || saved.version !== 1) return false;
+        if (!saved || ![1,2,3].includes(saved.version)) return false;
         settings = sanitizeSettings(saved.settings);
         const progress = saved.progress || {};
         const table = Number(progress.table);
         state.table = Number.isInteger(table) && table >= 2 && table <= 12 ? table : settings.table;
-        buildQuestions(progress.multipliers);
+        const savedMultipliers = progress.multipliers;
+        const compatible = questionMultipliersAreCompatible(savedMultipliers);
+        buildQuestions(compatible ? savedMultipliers : null);
         const index = Number(progress.index);
-        state.index = Number.isInteger(index) && index >= 0 && index <= state.questions.length ? index : 0;
-        state.completed = Boolean(progress.completed) && state.index === state.questions.length;
-        state.lastFilled = Number.isInteger(progress.lastFilled) ? progress.lastFilled : state.index - 1;
+        state.index = compatible && Number.isInteger(index) && index >= 0 && index <= state.questions.length ? index : 0;
+        state.completed = compatible && Boolean(progress.completed) && state.index === state.questions.length;
+        state.lastFilled = state.index - 1;
+        state.lastTrailByTable = {};
+        if (progress.lastTrailByTable && typeof progress.lastTrailByTable === 'object') {
+          for (let t = 2; t <= 12; t += 1) {
+            const variant = progress.lastTrailByTable[t];
+            if (Number.isInteger(variant) && variant >= 0 && variant < 3) state.lastTrailByTable[t] = variant;
+          }
+        }
+        state.trailVariant = Number.isInteger(progress.trailVariant) && progress.trailVariant >= 0 && progress.trailVariant < 3
+          ? progress.trailVariant : 0;
+        applyTrailVariant(state.table, state.trailVariant);
+        state.lastTrailByTable[state.table] = state.trailVariant;
         state.input = "";
         return true;
       } catch (error) {
@@ -1304,14 +2064,187 @@
       document.documentElement.dataset.layoutPreference = settings.displayMode;
       document.documentElement.dataset.largeControls = String(settings.largeControls);
       document.documentElement.dataset.reducedMotion = String(settings.reducedMotion);
+      if (state.hintOpen && !state.completed && state.questions[state.index] && el.hintModel.classList.contains("show")) {
+        updateArraySizing(state.questions[state.index]);
+      }
       if (shouldSave) saveState();
     }
 
-    function getNodePositions() {
-      if (settings.questionCount === 10) {
-        return [...topPositions.slice(0, 5), ...bottomPositions.slice(0, 5).reverse()];
+    // The road is the single geometric source of truth for everything that moves
+    // or is drawn on it. No separately hand-tuned percentage checkpoint arrays.
+    const TRAIL_VIEW_WIDTH = 1000;
+    const TRAIL_VIEW_HEIGHT = 520;
+    const FIRST_STOP_FRACTION = 0.07;
+    const LAST_STOP_FRACTION = 0.92;
+    let buddyDistance = 0;
+    let buddyAnimationFrame = null;
+    // Every table has its own three-road family. A new game chooses a
+    // different trail within that theme so the path stays novel but familiar.
+    const THEME_TRAILS = {
+    "2": [
+        "M 96 447 C 230 476 645 498 800 438 C 943 376 928 324 805 315 C 648 292 379 339 281 288 C 177 244 201 208 328 177 C 462 157 729 175 910 108",
+        "M 96 447 C 246 475 667 494 804 435 C 934 378 913 323 786 304 C 624 287 360 342 260 286 C 164 235 192 201 320 178 C 458 161 727 166 910 108",
+        "M 96 447 C 259 479 682 488 812 437 C 928 396 905 340 782 302 C 622 267 363 347 257 299 C 161 247 190 213 317 187 C 453 155 725 155 910 108"
+    ],
+    "3": [
+        "M 98 444 C 220 486 375 494 487 461 C 601 425 665 361 762 348 C 848 334 923 376 937 316 C 946 250 864 214 756 229 C 638 238 534 301 421 291 C 324 281 223 229 226 173 C 230 119 375 101 573 122 C 738 114 836 102 909 106",
+        "M 98 444 C 242 489 405 491 515 455 C 619 410 664 338 760 331 C 843 331 921 387 928 330 C 937 267 856 214 743 209 C 620 216 521 292 409 302 C 313 299 210 239 215 183 C 223 127 363 108 559 111 C 730 100 835 100 909 106",
+        "M 98 444 C 242 494 403 483 518 437 C 625 391 675 324 766 338 C 843 354 917 412 922 359 C 935 299 863 241 755 215 C 636 194 540 261 427 284 C 328 303 221 263 226 205 C 229 144 360 103 556 90 C 731 100 841 117 909 106"
+    ],
+    "4": [
+        "M 90 448 C 220 485 351 478 448 438 C 546 387 647 361 742 385 C 838 422 924 382 931 303 C 931 237 845 197 726 213 C 598 238 463 292 349 228 C 257 167 262 122 389 118 C 529 98 742 83 910 96",
+        "M 90 448 C 231 492 367 479 473 428 C 572 357 668 331 759 376 C 848 432 925 408 928 337 C 929 274 848 219 730 200 C 602 202 476 270 352 237 C 254 192 252 142 369 117 C 503 79 727 76 910 96",
+        "M 90 448 C 215 496 342 468 451 401 C 566 332 665 332 745 394 C 834 452 914 429 920 362 C 930 299 864 254 758 226 C 638 193 506 231 389 207 C 287 190 279 140 391 94 C 514 59 741 90 910 96"
+    ],
+    "5": [
+        "M 89 446 C 198 496 341 484 445 435 C 540 373 591 298 709 283 C 814 275 932 353 931 288 C 925 230 826 184 709 190 C 593 205 502 278 386 272 C 285 253 176 173 225 130 C 307 74 536 94 685 86 C 793 83 859 82 910 92",
+        "M 89 446 C 187 501 324 481 442 421 C 559 351 625 280 736 284 C 830 293 928 374 931 311 C 932 253 845 204 737 196 C 628 192 542 254 425 254 C 318 253 198 188 238 136 C 293 70 527 79 682 86 C 795 95 864 97 910 92",
+        "M 89 446 C 174 504 292 473 393 405 C 517 341 615 282 725 299 C 820 307 908 379 920 315 C 934 257 868 216 769 211 C 666 197 550 244 439 233 C 334 234 232 186 283 128 C 330 59 576 73 725 93 C 830 105 891 106 910 92"
+    ],
+    "6": [
+        "M 86 448 C 202 430 321 473 427 451 C 538 417 604 328 707 312 C 804 307 904 376 926 314 C 938 254 842 201 724 195 C 608 204 509 268 387 256 C 279 232 191 163 250 126 C 333 72 628 71 910 100",
+        "M 86 448 C 189 437 307 464 409 431 C 518 399 594 319 698 325 C 795 332 891 393 916 330 C 937 266 853 225 741 216 C 628 203 518 242 402 226 C 296 219 212 169 272 119 C 346 59 644 71 910 100",
+        "M 86 448 C 178 429 302 453 394 422 C 495 400 563 332 670 340 C 772 336 875 388 900 319 C 931 253 856 220 743 227 C 629 219 502 247 395 211 C 297 196 228 153 296 103 C 372 48 672 76 910 100"
+    ],
+    "7": [
+        "M 96 447 C 239 484 652 494 813 439 C 949 396 935 347 819 314 C 663 263 405 353 297 317 C 181 265 199 232 318 199 C 443 153 716 161 910 108",
+        "M 96 447 C 229 477 644 495 795 449 C 934 389 917 340 799 331 C 649 288 372 323 278 286 C 179 259 208 218 342 167 C 477 137 743 184 910 108",
+        "M 96 447 C 245 472 668 493 796 440 C 922 379 899 323 772 311 C 615 296 341 327 248 271 C 162 232 197 194 334 162 C 478 151 742 175 910 108"
+    ],
+    "8": [
+        "M 98 444 C 206 490 357 493 484 452 C 613 412 694 348 786 352 C 864 350 928 392 945 337 C 954 274 878 234 777 232 C 664 220 574 278 461 282 C 359 292 246 252 239 195 C 228 135 359 103 558 108 C 727 113 830 113 909 106",
+        "M 98 444 C 217 488 369 486 474 449 C 585 415 651 354 749 352 C 835 346 913 390 925 332 C 940 267 868 228 764 232 C 650 227 532 284 418 279 C 318 279 225 238 240 182 C 249 125 395 95 593 109 C 756 114 853 112 909 106",
+        "M 98 444 C 248 489 410 482 509 444 C 603 406 642 341 740 340 C 825 342 910 396 913 339 C 928 275 853 225 740 219 C 619 215 503 282 390 286 C 294 287 202 239 221 183 C 240 127 385 97 581 103 C 749 105 852 110 909 106"
+    ],
+    "9": [
+        "M 90 448 C 188 488 309 472 417 419 C 545 369 651 366 729 404 C 819 438 917 396 934 321 C 940 255 867 228 763 240 C 646 234 507 260 397 203 C 294 167 289 122 411 101 C 539 85 753 96 910 96",
+        "M 90 448 C 220 487 345 470 427 423 C 521 375 624 360 722 393 C 829 432 912 394 917 316 C 924 249 847 213 730 223 C 604 233 456 274 357 212 C 273 163 285 119 415 105 C 554 86 763 88 910 96",
+        "M 90 448 C 243 491 378 471 467 419 C 552 356 648 336 748 380 C 848 437 917 411 913 338 C 920 274 842 221 721 206 C 591 206 456 264 343 224 C 255 181 263 133 383 107 C 519 73 741 80 910 96"
+    ],
+    "10": [
+        "M 89 446 C 177 495 306 477 408 424 C 520 379 599 322 715 310 C 819 285 926 341 932 272 C 931 213 844 185 737 213 C 629 231 522 286 409 253 C 308 223 201 157 254 112 C 326 62 565 102 709 101 C 810 89 871 78 910 92",
+        "M 89 446 C 194 498 326 480 421 432 C 519 375 587 301 704 278 C 808 267 918 352 921 285 C 926 227 841 177 729 184 C 617 206 509 283 396 273 C 296 247 197 165 252 124 C 325 69 561 92 708 83 C 813 81 876 82 910 92",
+        "M 89 446 C 197 505 327 480 424 419 C 525 342 596 265 710 270 C 809 290 911 385 916 324 C 926 267 848 206 738 184 C 628 176 520 245 406 258 C 305 262 206 195 258 143 C 321 71 557 68 709 77 C 817 96 883 104 910 92"
+    ],
+    "11": [
+        "M 86 448 C 193 419 316 466 414 448 C 517 426 575 349 682 330 C 786 309 895 363 918 295 C 934 231 838 191 718 207 C 600 227 487 281 372 247 C 272 210 196 145 265 111 C 359 66 652 81 910 100",
+        "M 86 448 C 202 429 330 467 432 442 C 536 412 589 328 692 315 C 790 311 895 379 913 315 C 932 254 840 203 719 199 C 601 206 494 264 376 247 C 274 222 196 158 257 120 C 342 64 637 70 910 100",
+        "M 86 448 C 190 437 314 461 414 427 C 521 394 591 314 693 319 C 789 328 885 396 907 334 C 934 272 856 223 742 209 C 629 197 516 240 402 227 C 298 219 218 168 277 118 C 345 55 646 66 910 100"
+    ],
+    "12": [
+        "M 96 447 C 259 478 682 495 822 425 C 948 375 928 319 799 288 C 627 278 383 364 269 301 C 161 233 177 203 292 198 C 421 178 697 152 910 108",
+        "M 96 447 C 251 482 668 490 818 438 C 942 399 924 348 810 308 C 654 260 399 352 288 312 C 175 260 196 227 315 197 C 440 153 716 156 910 108",
+        "M 96 447 C 231 479 646 490 794 451 C 926 402 908 353 795 330 C 652 273 370 325 278 294 C 181 265 215 226 352 172 C 488 132 753 175 910 108"
+    ]
+};
+
+    function applyTrailVariant(table, index) {
+      const pool = THEME_TRAILS[table] || THEME_TRAILS[2];
+      const normalized = Math.max(0, Math.min(pool.length - 1, Number.isInteger(index) ? index : 0));
+      state.trailVariant = normalized;
+      const d = pool[normalized];
+      for (const path of [el.pathShadow, el.pathLine, el.pathTraveled, el.pathDash]) {
+        path.setAttribute('d', d);
       }
-      return [...topPositions, ...bottomPositions.slice().reverse()];
+    }
+
+    function chooseNextTrail(table) {
+      const pool = THEME_TRAILS[table] || THEME_TRAILS[2];
+      const previous = Number(state.lastTrailByTable[table]);
+      // Uniform choice among the other variants; never repeat the previous
+      // trail immediately for this times table.
+      let choice = Math.floor(Math.random() * pool.length);
+      if (Number.isInteger(previous) && previous >= 0 && previous < pool.length && pool.length > 1) {
+        choice = Math.floor(Math.random() * (pool.length - 1));
+        if (choice >= previous) choice += 1;
+      }
+      state.lastTrailByTable[table] = choice;
+      return choice;
+    }
+
+    function trailLength() {
+      return el.pathLine.getTotalLength();
+    }
+
+    function trailPosition(distance) {
+      const p = el.pathLine.getPointAtLength(Math.max(0, Math.min(trailLength(), distance)));
+      return { left: (p.x / TRAIL_VIEW_WIDTH) * 100, top: (p.y / TRAIL_VIEW_HEIGHT) * 100 };
+    }
+
+    function placeOnTrail(element, distance) {
+      const point = trailPosition(distance);
+      element.style.left = `${point.left}%`;
+      element.style.top = `${point.top}%`;
+    }
+
+    function stopDistance(index) {
+      // Both ten- and twelve-stop adventures use the identical winding trail.
+      // Every circle's center lies EXACTLY on its sampled SVG centerline.
+      const ratio = QUESTION_COUNT <= 1 ? 0 : index / (QUESTION_COUNT - 1);
+      return trailLength() * (FIRST_STOP_FRACTION + (LAST_STOP_FRACTION - FIRST_STOP_FRACTION) * ratio);
+    }
+
+    function getNodePositions() {
+      return Array.from({ length: QUESTION_COUNT }, (_, index) => trailPosition(stopDistance(index)));
+    }
+
+    function completedTravelDistance(progress) {
+      if (progress <= 0) return 0;
+      // Last question: pass the last checkpoint AND arrive at the cloud.
+      if (progress >= QUESTION_COUNT) return trailLength();
+      return stopDistance(progress - 1);
+    }
+
+    function setBuddyDistance(distance) {
+      buddyDistance = Math.max(0, Math.min(trailLength(), distance));
+      placeOnTrail(el.trailBuddy, buddyDistance);
+      // The warm glow travels underneath the turtle in sync with the progress.
+      el.pathTraveled.style.strokeDasharray = `${buddyDistance} ${trailLength() + 1}`;
+    }
+
+    function cancelBuddyAnimation() {
+      if (buddyAnimationFrame !== null) window.cancelAnimationFrame(buddyAnimationFrame);
+      buddyAnimationFrame = null;
+    }
+
+    function prefersLessMovement() {
+      return settings.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function renderBuddyPosition(animate = false) {
+      cancelBuddyAnimation();
+      placeOnTrail(el.startIcon, 0);
+      placeOnTrail(el.finishIcon, trailLength());
+      const target = completedTravelDistance(state.index);
+      if (!animate || prefersLessMovement() || Math.abs(buddyDistance - target) < 1) {
+        setBuddyDistance(target);
+        if (state.completed) el.finishIcon.classList.add('complete');
+        return;
+      }
+      const from = buddyDistance;
+      const total = trailLength();
+      const travel = Math.abs(target - from) / total;
+      const duration = Math.max(430, Math.min(1150, 550 + 2400 * travel));
+      const start = performance.now();
+      el.trailBuddy.classList.add('traveling');
+
+      function step(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / duration));
+        // Ease into and out of each stop while sampling the SVG every frame.
+        const smooth = t * t * (3 - 2 * t);
+        setBuddyDistance(from + (target - from) * smooth);
+        if (t < 1) {
+          buddyAnimationFrame = window.requestAnimationFrame(step);
+        } else {
+          buddyAnimationFrame = null;
+          el.trailBuddy.classList.remove('traveling');
+          if (state.completed) {
+            el.finishIcon.classList.add('complete');
+            if (!prefersLessMovement()) launchConfetti(themes[state.table].colors);
+          }
+        }
+      }
+      buddyAnimationFrame = window.requestAnimationFrame(step);
     }
 
     function applyTheme() {
@@ -1321,11 +2254,18 @@
       el.tableBadge.textContent = `× ${state.table}`;
       el.pathPanel.style.background = theme.background;
       el.pathPanel.classList.toggle("dark", theme.dark);
-      el.pathLine.style.stroke = theme.line;
+      el.pathPanel.classList.toggle("rainbow-scene", state.table === 2);
+      el.pathPanel.classList.toggle("ocean-scene", state.table === 5);
+      el.pathLine.style.stroke = state.table === 2 ? "url(#rainbowRoadGradient)" : theme.line;
       el.pathShadow.style.stroke = theme.shadow;
       el.pathDash.style.stroke = theme.dark ? "rgba(255,255,255,.72)" : "rgba(255,255,255,.82)";
-      el.startIcon.textContent = theme.start;
-      el.finishIcon.textContent = state.completed ? theme.reward : theme.finish;
+      // The star is always the beginning; the turtle (or theme companion) travels.
+      el.startIcon.textContent = '🌟';
+      el.finishIcon.textContent = theme.finish; // Keep the actual finish destination visible.
+      el.trailBuddy.textContent = state.table === 2 ? '🐢' : theme.start;
+      el.trailBuddy.setAttribute('aria-label', state.completed
+        ? 'Companion reached the finish'
+        : `Companion at stop ${state.index} of ${QUESTION_COUNT}`);
       el.progressFill.style.background = `linear-gradient(90deg,${theme.colors.join(",")})`;
     }
 
@@ -1376,119 +2316,160 @@
       return settings.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
 
-    function arrayObjectSize(total) {
-      if (total > 96) return 10;
-      if (total > 48) return 12;
-      if (total > 24) return 15;
-      if (total > 12) return 18;
-      return 24;
+    function updateArraySizing(question) {
+      if (!el.hintModel.classList.contains("show")) return;
+      // Table is the horizontal factor: 2×1 -> TWO columns, ONE row.
+      const columns = question.table;
+      const rows = question.multiplier;
+      const gap = 2;
+      // Fixed maximum bounds, calculated from the actual available card width.
+      // A large 12×12 array shrinks all cells uniformly instead of clipping.
+      const rowTotalsWidth = document.documentElement.dataset.layout === "phone" ? 42 : 46; // room for 3-digit skip counts and borders
+      const availableWidth = Math.max(96, el.arrayStage.clientWidth - 20 - rowTotalsWidth);
+      const maxGridHeight = document.documentElement.dataset.layout === "phone" ? 244 : 286;
+      const cellSize = Math.max(9, Math.floor(Math.min(
+        43,
+        (availableWidth - gap * (columns - 1)) / columns,
+        (maxGridHeight - gap * (rows - 1)) / rows
+      )));
+      el.arrayStage.style.setProperty("--array-cell-size", `${cellSize}px`);
+      el.arrayStage.style.setProperty("--array-object-size", `${Math.max(8, Math.floor(cellSize * .78))}px`);
+      el.arrayStage.style.setProperty("--array-gap", `${gap}px`);
+      el.arrayStage.style.setProperty("--array-columns", String(columns));
+      el.arrayStage.style.setProperty("--array-rows", String(rows));
     }
 
-    function arrayCellSize(columns, total) {
-      if (columns >= 11) return 17;
-      if (columns >= 9) return 19;
-      if (columns >= 7) return 21;
-      if (total > 48) return 18;
-      return 24;
+    function highlightArrayRow(rowNumber) {
+      const row = String(rowNumber);
+      el.arrayColumnsLabel.classList.remove("counting");
+      el.arrayRowsLabel.classList.add("counting");
+      el.arrayRowsLabel.dataset.activeRow = row;
+      el.arrayBoard.querySelectorAll('.array-cell.row-highlight').forEach(cell => cell.classList.remove('row-highlight'));
+      el.arrayRowTotals.querySelectorAll('.array-row-total.active').forEach(label => label.classList.remove('active'));
+      el.arrayBoard.querySelectorAll(`.array-cell[data-row="${row}"]`).forEach(cell => cell.classList.add('row-highlight'));
+      const total = el.arrayRowTotals.children[rowNumber - 1];
+      if (total) {
+        total.classList.add('visible', 'active');
+      }
+      scheduleArrayStep(() => {
+        el.arrayBoard.querySelectorAll(`.array-cell[data-row="${row}"]`).forEach(cell => cell.classList.remove('row-highlight'));
+        if (total) total.classList.remove('active');
+        if (el.arrayRowsLabel.dataset.activeRow === row) {
+          el.arrayRowsLabel.classList.remove('counting');
+        }
+      }, 560);
     }
 
     function prepareArrayAnimation(question) {
       cancelArrayAnimation();
+      // A replay or change in hint settings must not inherit old highlights.
+      el.arrayColumnsLabel.classList.remove("counting");
+      el.arrayRowsLabel.classList.remove("counting");
+      delete el.arrayRowsLabel.dataset.activeRow;
       const run = state.arrayRun;
+      const columns = question.table;
+      const rows = question.multiplier;
       const object = arrayObjects[state.index % arrayObjects.length];
-      const cellSize = arrayCellSize(question.multiplier, question.answer);
-      const objectSize = Math.max(
-        8,
-        Math.min(arrayObjectSize(question.answer), Math.floor(cellSize * 0.68))
-      );
+      const pluralize = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-      el.hintSummary.textContent = `Watch the ${object.plural} build ${question.table} rows with ${question.multiplier} in each row.`;
-      el.arrayStage.style.setProperty("--array-object-size", `${objectSize}px`);
-      el.arrayStage.style.setProperty("--array-cell-size", `${cellSize}px`);
-      el.arrayStage.style.setProperty("--array-columns", String(question.multiplier));
+      el.hintSummary.textContent = `Make ${pluralize(rows, "row")} with ${columns} ${object.plural} in each row.`;
+      el.arrayColumnsLabel.textContent = `↔ ${pluralize(columns, "column")}`;
+      el.arrayRowsLabel.textContent = `↕ ${pluralize(rows, "row")}`;
+      el.arraySourceEmoji.textContent = object.emoji;
       el.arrayStage.style.setProperty("--array-glyph-x", `${object.glyphX}px`);
       el.arrayStage.style.setProperty("--array-glyph-y", `${object.glyphY}px`);
-      el.objectLine.textContent = "";
+      el.arrayBoard.setAttribute("aria-label", `${columns} columns and ${rows} rows, ${question.answer} ${object.plural} in total`);
+      el.arrayBoard.dataset.columns = String(columns);
+      el.arrayBoard.dataset.rows = String(rows);
       el.arrayBoard.textContent = "";
-      el.arrayStatus.textContent = "";
-
-      for (let index = 0; index < question.answer; index += 1) {
-        const item = document.createElement("span");
-        item.className = "array-object";
-        const glyph = document.createElement("span");
-        glyph.className = "array-glyph";
-        glyph.textContent = object.emoji;
-        item.appendChild(glyph);
-        item.setAttribute("aria-hidden", "true");
-        el.objectLine.appendChild(item);
+      el.arrayRowTotals.textContent = "";
+      for (let row = 0; row < rows; row += 1) {
+        const total = document.createElement("span");
+        total.className = "array-row-total";
+        total.textContent = String(columns * (row + 1));
+        el.arrayRowTotals.appendChild(total);
       }
+      el.arrayStatus.textContent = `${columns} columns × ${rows} ${rows === 1 ? "row" : "rows"}`;
+      updateArraySizing(question);
 
-      const targetCells = [];
-      for (let rowIndex = 0; rowIndex < question.table; rowIndex += 1) {
-        const row = document.createElement("div");
-        row.className = "array-row";
-
-        const label = document.createElement("div");
-        label.className = "array-row-label";
-        label.textContent = `Row ${rowIndex + 1}`;
-
-        const cells = document.createElement("div");
-        cells.className = "array-cells";
-        for (let columnIndex = 0; columnIndex < question.multiplier; columnIndex += 1) {
+      // One complete picture grid, not an overflowing pile of 144 source items.
+      const objects = [];
+      for (let row = 0; row < rows; row += 1) {
+        for (let column = 0; column < columns; column += 1) {
           const cell = document.createElement("div");
           cell.className = "array-cell";
-          cells.appendChild(cell);
-          targetCells.push(cell);
+          cell.dataset.row = String(row + 1);
+          cell.dataset.column = String(column + 1);
+          const item = document.createElement("span");
+          item.className = "array-object";
+          const glyph = document.createElement("span");
+          glyph.className = "array-glyph";
+          glyph.textContent = object.emoji;
+          item.appendChild(glyph);
+          cell.appendChild(item);
+          el.arrayBoard.appendChild(cell);
+          objects.push({cell, item});
         }
-
-        row.append(label, cells);
-        el.arrayBoard.appendChild(row);
       }
 
       if (arrayMotionIsReduced()) {
-        [...el.objectLine.children].forEach((item, index) => {
-          targetCells[index].appendChild(item);
-        });
+        [...el.arrayRowTotals.children].forEach(total => total.classList.add("visible"));
+        for (const {cell, item} of objects) {
+          cell.classList.add("filled");
+          item.classList.add("visible");
+        }
         el.replayArrayButton.textContent = "Show array again";
-        el.arrayStatus.textContent = "Array complete. Count all the objects.";
+        el.arrayStatus.textContent = `${columns} columns × ${rows} ${rows === 1 ? "row" : "rows"}`;
         return;
       }
 
-      el.replayArrayButton.textContent = "Replay array";
-      el.arrayStatus.textContent = "Building the array one at a time…";
-      const stepDelay = Math.max(45, Math.min(260, Math.floor(5200 / question.answer)));
-      const moveDuration = Math.max(180, Math.min(340, stepDelay + 80));
+      el.replayArrayButton.textContent = "Replay hint";
+      el.arrayStatus.textContent = `Count by ${columns}s down the rows.`;
+      const stepDelay = Math.max(28, Math.min(430, Math.round(5800 / question.answer)));
+      const moveDuration = Math.max(145, Math.min(340, stepDelay + 130));
 
-      function moveNext(index) {
+      function fillNext(index) {
         if (run !== state.arrayRun) return;
-        const item = el.objectLine.firstElementChild;
-        if (!item) return;
-
-        const start = item.getBoundingClientRect();
-        targetCells[index].appendChild(item);
-        const end = item.getBoundingClientRect();
+        const pair = objects[index];
+        if (!pair) return;
+        const { cell, item } = pair;
+        if (index % columns === 0) {
+          el.arrayRowsLabel.classList.remove("counting");
+          el.arrayColumnsLabel.classList.add("counting");
+        }
+        const origin = el.arraySourceEmoji.getBoundingClientRect();
+        const destination = item.getBoundingClientRect();
+        // Fly a picture from the small source icon into its actual grid cell.
+        const dx = origin.left + origin.width / 2 - (destination.left + destination.width / 2);
+        const dy = origin.top + origin.height / 2 - (destination.top + destination.height / 2);
         item.style.transition = "none";
-        item.style.transform = `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(1.08)`;
+        item.style.transform = `translate(${dx}px, ${dy}px) scale(1.12)`;
+        item.classList.add("visible");
         void item.offsetWidth;
-
         window.requestAnimationFrame(() => {
           if (run !== state.arrayRun) return;
-          item.style.transition = `transform ${moveDuration}ms cubic-bezier(.2,.75,.25,1)`;
+          item.style.transition = `transform ${moveDuration}ms cubic-bezier(.22,.8,.25,1)`;
           item.style.transform = "translate(0, 0) scale(1)";
+          cell.classList.add("filled");
         });
 
-        if (index + 1 < question.answer) {
-          scheduleArrayStep(() => moveNext(index + 1), stepDelay);
+        const filled = index + 1;
+        if (filled % columns === 0) {
+          const completedRow = Math.floor(filled / columns);
+          el.arrayStatus.textContent = `Row ${completedRow} = ${filled}`;
+          highlightArrayRow(completedRow);
+        }
+        if (filled < question.answer) {
+          scheduleArrayStep(() => fillNext(filled), stepDelay);
         } else {
           scheduleArrayStep(() => {
             if (run === state.arrayRun) {
-              el.arrayStatus.textContent = "Array complete. Count all the objects.";
+              el.arrayStatus.textContent = `Total = ${question.answer}`;
             }
-          }, moveDuration + 40);
+          }, moveDuration + 60);
         }
       }
-
-      scheduleArrayStep(() => moveNext(0), 300);
+      scheduleArrayStep(() => fillNext(0), 240);
     }
 
     function renderHint() {
@@ -1502,15 +2483,17 @@
       const showing = !hidden && state.hintOpen;
       el.hintModel.classList.toggle("show", showing);
       el.hintButton.setAttribute("aria-expanded", String(state.hintOpen));
-      el.hintButton.textContent = state.hintOpen ? "Hide animation hint" : "Show animation hint";
+      el.hintButton.textContent = state.hintOpen ? "Hide picture hint" : "💡 Show me with pictures";
 
       if (showing) {
         prepareArrayAnimation(question);
       } else {
         cancelArrayAnimation();
         el.hintSummary.textContent = "";
-        el.objectLine.textContent = "";
         el.arrayBoard.textContent = "";
+        el.arrayRowTotals.textContent = "";
+        el.arrayColumnsLabel.classList.remove("counting");
+        el.arrayRowsLabel.classList.remove("counting");
         el.arrayStatus.textContent = "";
       }
     }
@@ -1524,15 +2507,65 @@
       renderHint();
     }
 
-    function renderProgress() {
-      el.progressText.textContent = `${state.index} of ${settings.questionCount}`;
-      el.progressFill.style.width = `${(state.index / settings.questionCount) * 100}%`;
-      el.pathCaption.textContent = state.completed
-        ? `${settings.nickname} completed all ${settings.questionCount} stops!`
-        : `${themes[state.table].name}: fill circle ${state.index + 1} of ${settings.questionCount}.`;
+    const NEXT_TABLE_DELAY_MS = 5000;
+
+    function stopNextCountdown() {
+      if (state.nextCountdownTimer !== null) window.clearInterval(state.nextCountdownTimer);
+      state.nextCountdownTimer = null;
+      state.nextCountdownDeadline = 0;
+      state.nextCountdownRemainingMs = 0;
+      el.advanceCountdown.hidden = true;
     }
 
-    function render() {
+    function pauseNextCountdown() {
+      if (state.nextCountdownTimer === null) return;
+      state.nextCountdownRemainingMs = Math.max(0, state.nextCountdownDeadline - performance.now());
+      window.clearInterval(state.nextCountdownTimer);
+      state.nextCountdownTimer = null;
+      state.nextCountdownDeadline = 0;
+    }
+
+    function startNextCountdown(remaining = NEXT_TABLE_DELAY_MS) {
+      if (!state.completed) return;
+      pauseNextCountdown();
+      state.nextCountdownRemainingMs = remaining;
+      if (document.hidden || el.parentPanel.classList.contains('open')) return;
+      state.nextCountdownDeadline = performance.now() + remaining;
+      el.advanceCountdown.hidden = false;
+      function tick() {
+        if (!state.completed) { stopNextCountdown(); return; }
+        const left = Math.max(0, state.nextCountdownDeadline - performance.now());
+        const seconds = Math.ceil(left / 1000);
+        el.countdownSeconds.textContent = String(seconds);
+        el.countdownText.textContent = `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
+        el.countdownClock.style.setProperty('--clock-progress', String(left / NEXT_TABLE_DELAY_MS));
+        if (left <= 0) nextTimesTable();
+      }
+      tick();
+      state.nextCountdownTimer = window.setInterval(tick, 100);
+    }
+
+    function nextTimesTable() {
+      stopNextCountdown();
+      const next = state.table === 12 ? 2 : state.table + 1;
+      settings.table = next;
+      // A new table may not yet have enough missed facts to allow targeted mode.
+      if (settings.practiceMode === 'missed' && !canPracticeMissed(settings.nickname, next, settings.factRange)) {
+        settings.practiceMode = 'regular';
+      }
+      beginPath(next);
+    }
+
+    function renderProgress() {
+      el.progressText.textContent = state.completed
+        ? `All ${QUESTION_COUNT} stops completed!`
+        : `Stop ${state.index + 1} of ${QUESTION_COUNT}`;
+      el.progressFill.style.width = `${(state.index / QUESTION_COUNT) * 100}%`;
+      el.pathCaption.hidden = !state.completed;
+      el.pathCaption.textContent = state.completed ? "Adventure complete! You made it! 🎉" : "";
+    }
+
+    function render(animateBuddy = false) {
       applyTheme();
       renderNodes();
       renderProgress();
@@ -1541,16 +2574,22 @@
       el.questionArea.hidden = state.completed;
       el.keypad.hidden = state.completed;
       el.completeCard.classList.toggle("show", state.completed);
-      el.finishIcon.classList.toggle("complete", state.completed);
+      el.finishIcon.classList.toggle("complete", state.completed && !animateBuddy);
+      renderBuddyPosition(animateBuddy);
     }
 
     function beginPath(table = settings.table, savedMultipliers = null) {
+      stopNextCountdown();
       state.table = table;
       settings.table = table;
+      applyTrailVariant(table, chooseNextTrail(table));
       state.index = 0;
       state.input = "";
       state.completed = false;
       state.lastFilled = -1;
+      cancelBuddyAnimation();
+      buddyDistance = 0;
+      el.trailBuddy.classList.remove('traveling');
       state.hintOpen = settings.hintMode === "always";
       el.feedback.textContent = "";
       el.feedback.className = "feedback";
@@ -1581,15 +2620,26 @@
     }
 
     function mixMissedFactBackIn(multiplier) {
-      if (!settings.repeatMissed || state.index >= state.questions.length - 1) return;
-      const target = Math.min(state.questions.length - 1, state.index + 2);
-      if (target > state.index) state.questions[target] = makeQuestion(state.table, multiplier);
+      if (!settings.repeatMissed || state.index >= state.questions.length - 2) return;
+      // The parent chose exactly twelve facts. Never replace a different fact:
+      // instead swap an existing later repetition closer to the current stop.
+      const nextIndex = Math.min(state.questions.length - 1, state.index + 2);
+      const laterDuplicate = state.questions.findIndex((q, i) => i > nextIndex && q.multiplier === multiplier);
+      if (laterDuplicate !== -1 && state.questions[nextIndex].multiplier !== multiplier) {
+        [state.questions[nextIndex], state.questions[laterDuplicate]] =
+          [state.questions[laterDuplicate], state.questions[nextIndex]];
+      }
     }
 
     function markWrong(hadInput) {
       const current = state.questions[state.index];
-      if (hadInput) mixMissedFactBackIn(current.multiplier);
-      el.feedback.textContent = hadInput ? "Not yet. Try again." : "Enter an answer, then check it.";
+      if (hadInput) {
+        saveAnswerResult(current, false);
+        mixMissedFactBackIn(current.multiplier);
+      }
+      el.feedback.textContent = hadInput
+        ? "Good try! Have another go, or tap the picture hint."
+        : "Choose an answer, then tap the green check.";
       el.feedback.className = "feedback bad";
       el.answerDisplay.classList.remove("wrong");
       void el.answerDisplay.offsetWidth;
@@ -1610,18 +2660,20 @@
         return;
       }
 
+      saveAnswerResult(question, true);
       state.lastFilled = state.index;
       state.index += 1;
-      el.feedback.textContent = `Correct! Nice work, ${settings.nickname}.`;
-      el.feedback.className = "feedback good";
+      el.feedback.textContent = "";
+      el.feedback.className = "feedback";
       state.hintOpen = settings.hintMode === "always";
 
       if (state.index >= state.questions.length) {
         state.completed = true;
-        render();
-        showCompletion();
+        render(true);
+        // Celebration happens when the companion actually reaches the cloud.
+        showCompletion(false);
       } else {
-        render();
+        render(true);
       }
       saveState();
     }
@@ -1630,7 +2682,9 @@
       const theme = themes[state.table];
       el.completeIcon.textContent = theme.reward;
       el.completeHeading.textContent = `${theme.name} complete!`;
-      el.completeText.textContent = `${settings.nickname} completed the ${state.table} times-table path. Take as long as you like to enjoy it.`;
+      el.completeText.textContent = `${settings.nickname} completed the ${state.table} times table. Great exploring!`;
+      // Only a newly finished game auto-advances; restored completed games remain still.
+      startNextCountdown();
       if (launch && !settings.reducedMotion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         launchConfetti(theme.colors);
       }
@@ -1652,14 +2706,19 @@
 
     function applySettings() {
       settings = readControls();
+      if (settings.practiceMode === 'missed' && !canPracticeMissed(settings.nickname, settings.table, settings.factRange)) settings.practiceMode = 'regular';
       el.settingsStatus.textContent = "Settings saved only in this browser. A new path is ready.";
       beginPath(settings.table);
       closeParentPanel();
     }
 
     function restartPath() {
-      el.settingsStatus.textContent = "This path has restarted with the current saved settings.";
-      beginPath(state.table);
+      // Apply the values the parent is currently looking at, including
+      // changes made since pressing Start adventure. Do not reset to ×2.
+      settings = readControls();
+      if (settings.practiceMode === 'missed' && !canPracticeMissed(settings.nickname, settings.table, settings.factRange)) settings.practiceMode = 'regular';
+      beginPath(settings.table);
+      el.settingsStatus.textContent = "New trail started with your selected settings.";
       closeParentPanel();
     }
 
@@ -1676,7 +2735,7 @@
       if (!el.resetDefaultsButton.classList.contains("confirming")) {
         el.resetDefaultsButton.classList.add("confirming");
         el.resetDefaultsButton.textContent = "Tap Again to Reset";
-        el.settingsStatus.textContent = "This clears this game's local settings and progress.";
+        el.settingsStatus.textContent = "Tap again to clear all local settings, progress and learning reports for this game.";
         state.resetTimer = window.setTimeout(() => {
           clearResetConfirmation();
           el.settingsStatus.textContent = "Reset canceled. Nothing changed.";
@@ -1685,12 +2744,16 @@
       }
       clearResetConfirmation();
       safeStorageRemove();
+      clearLearningConfirm();
+      learning.players = {};
+      try { window.localStorage.removeItem(LEARNING_KEY); } catch (error) { /* Reset still works in memory. */ }
       settings = { ...DEFAULTS };
       beginPath(DEFAULTS.table);
-      el.settingsStatus.textContent = "Defaults restored. Local progress was cleared.";
+      el.settingsStatus.textContent = "Defaults restored. Local progress and learning reports were cleared.";
     }
 
     function openParentPanel() {
+      pauseNextCountdown();
       writeControls();
       el.parentPanel.classList.add("open");
       el.settingsButton.setAttribute("aria-expanded", "true");
@@ -1699,8 +2762,10 @@
 
     function closeParentPanel() {
       clearResetConfirmation();
+      clearLearningConfirm();
       el.parentPanel.classList.remove("open");
       el.settingsButton.setAttribute("aria-expanded", "false");
+      if (state.completed && state.nextCountdownRemainingMs > 0) startNextCountdown(state.nextCountdownRemainingMs);
     }
 
     function nativeFullscreenElement() {
@@ -1751,6 +2816,11 @@
     el.applySettingsButton.addEventListener("click", applySettings);
     el.restartPathButton.addEventListener("click", restartPath);
     el.resetDefaultsButton.addEventListener("click", requestResetDefaults);
+    el.clearLearningReportButton.addEventListener("click", clearLearningReport);
+    [el.nicknameInput, el.tableSelect, el.factRangeSelect].forEach(input => {
+      input.addEventListener('input', () => { clearLearningConfirm(); updateReport(); });
+      input.addEventListener('change', () => { clearLearningConfirm(); updateReport(); });
+    });
 
     el.displayModeSelect.addEventListener("change", () => {
       settings.displayMode = validChoice(el.displayModeSelect.value, ["auto", "phone", "tablet", "computer"], "auto");
@@ -1796,7 +2866,7 @@
     });
 
     el.replayButton.addEventListener("click", () => beginPath(state.table));
-    el.nextTableButton.addEventListener("click", () => beginPath(state.table === 12 ? 2 : state.table + 1));
+    el.nextTableButton.addEventListener("click", nextTimesTable);
 
     document.addEventListener("keydown", event => {
       const tag = event.target && event.target.tagName ? event.target.tagName.toUpperCase() : "";
@@ -1824,17 +2894,32 @@
       if (state.resizeFrame !== null) window.cancelAnimationFrame(state.resizeFrame);
       state.resizeFrame = window.requestAnimationFrame(() => {
         if (settings.displayMode === "auto") applyPreferences(false);
+        if (buddyAnimationFrame === null) renderBuddyPosition(false);
+        if (state.hintOpen && !state.completed && state.questions[state.index]) {
+          updateArraySizing(state.questions[state.index]);
+        }
         state.resizeFrame = null;
       });
     });
 
     window.addEventListener("orientationchange", () => {
-      window.setTimeout(() => { if (settings.displayMode === "auto") applyPreferences(false); }, 100);
+      window.setTimeout(() => {
+        if (settings.displayMode === "auto") applyPreferences(false);
+        if (state.hintOpen && !state.completed && state.questions[state.index]) updateArraySizing(state.questions[state.index]);
+      }, 100);
     });
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pauseNextCountdown();
+      else if (state.completed && state.nextCountdownRemainingMs > 0 && !el.parentPanel.classList.contains('open')) {
+        startNextCountdown(state.nextCountdownRemainingMs);
+      }
+    });
     document.addEventListener("fullscreenchange", updateFullscreenButton);
     window.addEventListener("pagehide", () => {
+      stopNextCountdown();
       cancelArrayAnimation();
+      cancelBuddyAnimation();
       saveState();
     });
 
@@ -1845,7 +2930,10 @@
     if (!restored) beginPath(DEFAULTS.table);
     else {
       render();
-      if (state.completed) showCompletion(false);
+      if (state.completed) {
+        showCompletion(false);
+        stopNextCountdown();
+      }
     }
     updateFullscreenButton();
   </script>
